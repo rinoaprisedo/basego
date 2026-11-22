@@ -9,7 +9,7 @@ import Select from '../../components/ui/Select'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import FilterPanel from '../../components/ui/FilterPanel'
 import { Menubar, MenubarAction, MenubarLabel, MenubarMenu, MenubarSeparator } from '../../components/ui/Menubar'
-import useSettingsStore from '../../store/settingsStore'
+import usePageLimit from '../../hooks/usePageLimit'
 import usePageActions from '../../hooks/usePageActions'
 import usePermission from '../../hooks/usePermission'
 import useFilters, { compact } from '../../hooks/useFilters'
@@ -28,7 +28,7 @@ const INITIAL_FILTERS = { platform: '', role: '', priority: '', category: '', mo
 
 // Statuses that need someone's attention get a solid badge.
 const ATTENTION_BADGE = {
-  open: 'bg-primary text-white',
+  open: 'bg-primary text-on-primary',
   reopen: 'bg-danger text-white',
   need_info: 'bg-warning text-white',
 }
@@ -49,7 +49,7 @@ function DevTickets() {
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
   const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState(() => useSettingsStore.getState().pageSize)
+  const { limit, auto, changeLimit, setLimit } = usePageLimit()
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebouncedValue(search)
   const [sortBy, setSortBy] = useState('number')
@@ -200,7 +200,7 @@ function DevTickets() {
                 onClick={() => setTab(t.key)}
                 className={cn(
                   'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors',
-                  tab === t.key ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-hover',
+                  tab === t.key ? 'bg-primary text-on-primary' : 'text-text-secondary hover:bg-surface-hover',
                 )}
               >
                 {single && <span className={cn('h-1.5 w-1.5 rounded-full', tab === t.key ? 'bg-white' : STATUS_DOT[t.key])} />}
@@ -244,10 +244,12 @@ function DevTickets() {
         }}
         page={page}
         limit={limit}
+        auto={auto}
+        onAutoLimit={setLimit}
         total={data?.meta?.total || 0}
         onPageChange={setPage}
         onLimitChange={(l) => {
-          setLimit(l)
+          changeLimit(l)
           setPage(1)
         }}
         onRowClick={(row) => openTicket(row.number)}

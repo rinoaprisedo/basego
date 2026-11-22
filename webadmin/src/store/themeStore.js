@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import useSettingsStore from './settingsStore'
-import { applyPrimaryColor } from '../utils/color'
 
 const KEY = 'basego-theme'
 
@@ -12,17 +11,13 @@ const initial = () => {
   } catch {
     // storage can be blocked; fall through to the OS preference
   }
-  try {
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  } catch {
-    return 'light'
-  }
+  return 'dark'
 }
 
 // The brand color is recomputed on every switch because dark mode uses a lighter shade of it.
 const apply = (theme) => {
   document.documentElement.classList.toggle('dark', theme === 'dark')
-  applyPrimaryColor(useSettingsStore.getState().primaryColor)
+  useSettingsStore.getState().applyBrand()
 }
 
 const useThemeStore = create((set, get) => ({

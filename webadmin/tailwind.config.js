@@ -43,6 +43,7 @@ export default {
           secondary: 'rgb(var(--c-text-2) / <alpha-value>)',
           tertiary: 'rgb(var(--c-text-3) / <alpha-value>)',
         },
+        'on-primary': 'rgb(var(--c-on-primary) / <alpha-value>)',
         danger: 'rgb(var(--c-danger) / <alpha-value>)',
         'danger-bg': 'rgb(var(--c-danger-bg) / <alpha-value>)',
         success: 'rgb(var(--c-success) / <alpha-value>)',

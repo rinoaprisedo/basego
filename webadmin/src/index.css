@@ -7,8 +7,9 @@ html {
   /* Space-separated RGB channels (not hex) so Tailwind's bg-primary/10-style
      opacity modifiers work. Overridden at runtime from Settings > Appearance
      (see settingsStore) — defaults here match the original hardcoded brand color. */
-  --color-primary-rgb: 194 98 46;
-  --color-primary-dark-rgb: 168 80 31;
+  --color-primary-rgb: 198 242 78;
+  --color-primary-dark-rgb: 168 206 66;
+  --c-on-primary: 20 26 0;
 }
 
 /* Theme tokens as space-separated RGB channels (so opacity modifiers like
@@ -42,15 +43,15 @@ html {
 
 .dark {
   color-scheme: dark;
-  --c-bg: 28 28 27;
-  --c-card: 37 37 36;
-  --c-hover: 48 48 46;
-  --c-border: 58 58 55;
-  --c-border-hover: 84 84 79;
-  --c-field: 31 31 30;
-  --c-text: 230 228 223;
-  --c-text-2: 168 165 157;
-  --c-text-3: 118 115 108;
+  --c-bg: 18 21 20;
+  --c-card: 30 35 34;
+  --c-hover: 42 48 46;
+  --c-border: 54 61 59;
+  --c-border-hover: 82 91 88;
+  --c-field: 24 28 27;
+  --c-text: 236 240 236;
+  --c-text-2: 165 173 168;
+  --c-text-3: 115 123 118;
   --c-danger: 242 139 130;
   --c-danger-bg: 58 35 34;
   --c-success: 125 205 160;
@@ -59,8 +60,8 @@ html {
   --c-warning-bg: 56 46 28;
   --c-info: 128 170 255;
   --c-info-bg: 31 43 68;
-  --c-sidebar-bg: 37 37 36;
-  --c-sidebar-text: 168 165 157;
+  --c-sidebar-bg: 30 35 34;
+  --c-sidebar-text: 165 173 168;
 }
 
 body {
@@ -151,5 +152,8 @@ body {
   animation: modal-pop-in .22s cubic-bezier(.2, .8, .2, 1);
 }
 .modal-hero {
-  background: rgb(var(--c-accent));
+  background:
+    radial-gradient(420px 160px at 100% 0%, rgb(var(--c-accent) / 0.28), transparent 70%),
+    #1e2322;
+  color: #fff;
 }

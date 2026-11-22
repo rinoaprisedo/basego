@@ -77,7 +77,7 @@ function IconPicker({ label = 'Icon', value, onChange, error }) {
                     className={cn(
                       'flex h-10 items-center justify-center rounded-lg border text-text-secondary transition-colors',
                       active
-                        ? 'border-primary bg-primary text-white'
+                        ? 'border-primary bg-primary text-on-primary'
                         : 'border-surface-border hover:border-primary/50 hover:bg-primary/10 hover:text-primary',
                     )}
                   >

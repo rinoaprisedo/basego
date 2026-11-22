@@ -37,13 +37,12 @@ function Login() {
 
   return (
     <div>
-      <h2 className="mb-4 text-center text-lg font-semibold text-text-primary">
-        Sign in to your account
-      </h2>
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit((data) => mutation.mutate(data))}>
+      <h2 className="text-[22px] font-semibold tracking-[-.02em]">Welcome back</h2>
+      <p className="mb-6 mt-3 text-[15px] text-white/60">Sign in to your workspace.</p>
+      <form className="flex flex-col gap-5" onSubmit={handleSubmit((data) => mutation.mutate(data))}>
         <Input label="Email" type="email" placeholder="you@example.com" error={errors.email?.message} {...register('email')} />
         <Input label="Password" type="password" placeholder="••••••••" error={errors.password?.message} {...register('password')} />
-        <Button type="submit" disabled={mutation.isPending} className="w-full">
+        <Button type="submit" disabled={mutation.isPending} className="mt-1 h-[48px] w-full rounded-full bg-primary text-[15px] font-medium text-on-primary shadow-[0_10px_30px_-10px_rgb(var(--color-primary-rgb)/0.5)] hover:opacity-90">
           {mutation.isPending ? 'Signing in...' : 'Sign in'}
         </Button>
       </form>

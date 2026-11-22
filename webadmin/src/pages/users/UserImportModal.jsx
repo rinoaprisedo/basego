@@ -44,7 +44,7 @@ function ModeCard({ icon: Icon, title, desc, active, disabled, onClick }) {
         active ? 'border-primary bg-primary/5' : 'border-surface-border hover:bg-surface-hover',
       )}
     >
-      <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', active ? 'bg-primary text-white' : 'bg-surface-hover text-text-secondary')}>
+      <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', active ? 'bg-primary text-on-primary' : 'bg-surface-hover text-text-secondary')}>
         <Icon size={17} />
       </span>
       <span>

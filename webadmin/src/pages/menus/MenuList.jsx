@@ -212,7 +212,7 @@ function MenuList() {
                 {canEdit('menus') && (
                   <GripVertical size={14} className="shrink-0 cursor-grab text-text-tertiary active:cursor-grabbing" />
                 )}
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary">
                   <MenuIcon name={sec.icon} size={17} />
                 </div>
                 <div className="min-w-0 flex-1">

@@ -4,7 +4,7 @@ Guidance for Claude Code in this repo. Read first — it should answer most orie
 
 ## What this is
 
-Boilerplate ("BaseProject") for application systems: web admin + mobile app on one API. **Go (Gin + GORM)** backend, **React (Vite)** web admin, **Redis** sessions, **PostgreSQL** (MySQL-switchable via `DB_DRIVER`; some queries use Postgres-only `ILIKE`/`ANY`).
+Boilerplate ("BaseGO") for application systems: web admin + mobile app on one API. **Go (Gin + GORM)** backend, **React (Vite)** web admin, **Redis** sessions, **PostgreSQL** (MySQL-switchable via `DB_DRIVER`; some queries use Postgres-only `ILIKE`/`ANY`).
 
 - `backend/` — module-per-feature under `modules/`, `:8800`
 - `webadmin/` — Vite dev server `:8801`
@@ -57,7 +57,7 @@ Each module: `handler.go` (Gin) → `service.go` (rules) → `repository.go` (GO
 - `GET /activity-logs` supports `search` (action/module/record/IP/user), filters, and `GET /activity-logs/modules` feeds the module filter. `DELETE /cleanup` hard-deletes rows older than `LOG_CLEANUP_DAYS` (manual, not scheduled).
 
 ### Settings
-Key-value table; a new setting needs no migration. `GET /settings` needs a session; `GET /settings/public` is unauthenticated and whitelisted (`publicKeys` in `service.go`: app name/logo/favicon, `primary_color`, `sidebar_color`, `login_*`, `default_page_size`). `default_page_size` must be an integer 1–200. `maintenance_mode` is cached in Redis 60s and 503s everyone but superadmins.
+Key-value table; a new setting needs no migration. `GET /settings` needs a session; `GET /settings/public` is unauthenticated and whitelisted (`publicKeys` in `service.go`: app name/logo/favicon, `primary_color`, `sidebar_color`, `default_page_size`). `default_page_size` must be an integer 1–200. `maintenance_mode` is cached in Redis 60s and 503s everyone but superadmins.
 
 ### Middleware (`backend/middleware/`)
 `session_auth`, `permission`, `rate_limit`, `security` (CORS whitelist from comma-separated `FRONTEND_URL`, security headers, size limit), `csrf` (double-submit cookie + `X-CSRF-Token`, skips bearer APIs), `xss` (strips HTML from JSON bodies, same skip list), `maintenance`. `webadmin/nginx.conf` sets the real production CSP for the SPA.

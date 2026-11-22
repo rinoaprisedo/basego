@@ -52,7 +52,7 @@ function PlatformPicker({ options, isOn, onPick }) {
               className={cn(
                 'flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border-[1.5px] px-3 text-[13px] transition-colors duration-100',
                 on
-                  ? 'border-primary bg-primary font-medium text-white'
+                  ? 'border-primary bg-primary font-medium text-on-primary'
                   : 'border-surface-border text-text-secondary hover:bg-surface-hover',
               )}
             >

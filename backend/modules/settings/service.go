@@ -6,14 +6,14 @@ import (
 	"mime/multipart"
 	"strconv"
 
-	"baseadmin/backend/middleware"
-	"baseadmin/backend/storage"
+	"basego/backend/middleware"
+	"basego/backend/storage"
 
 	"github.com/redis/go-redis/v9"
 )
 
 var ErrInvalidUploadTarget = errors.New("target must be app_logo or app_favicon")
-var ErrInvalidPageSize = errors.New("default_page_size must be a whole number from 1 to 200")
+var ErrInvalidPageSize = errors.New("default_page_size must be \"auto\" or a whole number from 1 to 200")
 
 // Service holds business rules for the settings module: key/value upsert and
 // invalidating the maintenance-mode cache when it changes.
@@ -43,15 +43,14 @@ func (s *Service) List() (map[string]string, error) {
 // sensitive (mail credentials, API keys, etc live under other keys in the
 // same table and must stay behind the authenticated List()).
 var publicKeys = map[string]bool{
-	"app_name":          true,
-	"app_logo":          true,
-	"app_favicon":       true,
-	"primary_color":     true,
-	"sidebar_color":     true,
-	"login_badge":       true,
-	"login_headline":    true,
-	"login_description": true,
-	"default_page_size": true,
+	"app_name":           true,
+	"app_logo":           true,
+	"app_favicon":        true,
+	"primary_color":      true,
+	"sidebar_color":      true,
+	"primary_color_dark": true,
+	"sidebar_color_dark": true,
+	"default_page_size":  true,
 }
 
 // Public returns only the whitelisted branding settings, for the login page
@@ -104,8 +103,11 @@ func (s *Service) Upload(target string, file multipart.File, header *multipart.F
 	return s.storage.GetURL(path), nil
 }
 
-// validPageSize accepts whole numbers 1-200 (the list endpoints cap limit at 200).
+// validPageSize accepts "auto" (fit the screen height) or whole numbers 1-200 (the list endpoints cap limit at 200).
 func validPageSize(v string) bool {
+	if v == "auto" {
+		return true
+	}
 	n, err := strconv.Atoi(v)
 	return err == nil && n >= 1 && n <= 200 && strconv.Itoa(n) == v
 }

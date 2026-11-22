@@ -25,21 +25,21 @@ describe('themeStore', () => {
     document.documentElement.removeAttribute('style')
   })
 
-  it('defaults to light when nothing is saved and the OS has no dark preference', async () => {
+  it('defaults to dark when nothing is saved', async () => {
     const store = await freshStore()
-    expect(store.getState().theme).toBe('light')
-    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    expect(store.getState().theme).toBe('dark')
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 
   it('toggle switches the class and persists the choice', async () => {
     const store = await freshStore()
     store.getState().toggle()
-    expect(store.getState().theme).toBe('dark')
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
-    expect(localStorage.getItem('basego-theme')).toBe('dark')
-    store.getState().toggle()
+    expect(store.getState().theme).toBe('light')
     expect(document.documentElement.classList.contains('dark')).toBe(false)
     expect(localStorage.getItem('basego-theme')).toBe('light')
+    store.getState().toggle()
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(localStorage.getItem('basego-theme')).toBe('dark')
   })
 
   it('restores a saved dark choice on load, before any render', async () => {
@@ -52,7 +52,7 @@ describe('themeStore', () => {
   it('ignores garbage in storage', async () => {
     localStorage.setItem('basego-theme', 'purple')
     const store = await freshStore()
-    expect(store.getState().theme).toBe('light')
+    expect(store.getState().theme).toBe('dark')
   })
 
   it('uses a lighter brand shade in dark mode so a dark brand color stays visible', async () => {
@@ -81,9 +81,9 @@ describe('themeStore when storage is blocked', () => {
     })
     document.documentElement.classList.remove('dark')
     const store = await freshStore()
-    expect(store.getState().theme).toBe('light')
-    store.getState().toggle()
     expect(store.getState().theme).toBe('dark')
-    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    store.getState().toggle()
+    expect(store.getState().theme).toBe('light')
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
 })

@@ -59,8 +59,8 @@ function Sidebar() {
   return (
     <>
       <aside
-        className={`fixed bottom-3 left-3 top-3 z-40 flex w-[240px] flex-col overflow-hidden rounded-2xl border border-[rgb(var(--c-sidebar-border)/0.7)] bg-sidebar-bg shadow-[0_12px_40px_-8px_rgba(0,0,0,0.35)] transition-transform duration-200 ${
-          isCollapsed ? '-translate-x-[calc(100%+12px)] lg:translate-x-0' : 'translate-x-0'
+        className={`fixed inset-y-0 left-0 z-40 flex w-[240px] flex-col border-r border-[rgb(var(--c-sidebar-border)/0.7)] bg-sidebar-bg/80 backdrop-blur-xl transition-transform duration-200 ${
+          isCollapsed ? '-translate-x-full lg:translate-x-0' : 'translate-x-0'
         }`}
       >
         <div className="relative flex h-[60px] items-center justify-center border-b border-[rgb(var(--c-sidebar-border))] px-4">
@@ -90,7 +90,7 @@ function Sidebar() {
                       className={({ isActive }) =>
                         `mb-1 flex h-[38px] items-center gap-3 rounded-lg px-[10px] text-[13px] transition-colors duration-100 ${
                           isActive
-                            ? 'bg-sidebar-active font-medium text-white shadow-[0_0_18px_-2px_rgb(var(--c-accent)/0.55)] ring-1 ring-[rgb(var(--c-accent)/0.5)]'
+                            ? 'bg-sidebar-active font-semibold text-on-primary shadow-[0_0_18px_-2px_rgb(var(--c-accent)/0.55)] ring-1 ring-[rgb(var(--c-accent)/0.5)]'
                             : 'text-sidebar-text hover:bg-[rgb(var(--c-sidebar-hover))] hover:text-[rgb(var(--c-sidebar-title))]'
                         }`
                       }
@@ -116,34 +116,40 @@ function Sidebar() {
             )
           })}
         </nav>
-        <div className="flex items-center gap-2.5 border-t border-[rgb(var(--c-sidebar-border))] px-4 py-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-white">
-            {(user?.name || 'U').charAt(0).toUpperCase()}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-semibold leading-tight text-[rgb(var(--c-sidebar-title))]" title={user?.name}>
-              {user?.name || 'User'}
+        <div className="flex flex-col gap-2.5 border-t border-[rgb(var(--c-sidebar-border))] px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-on-primary">
+              {(user?.name || 'U').charAt(0).toUpperCase()}
             </div>
-            <div className="truncate text-[11px] text-[rgb(var(--c-sidebar-muted))]" title={user?.email}>
-              {user?.email}
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[13px] font-semibold leading-tight text-[rgb(var(--c-sidebar-title))]" title={user?.name}>
+                {user?.name || 'User'}
+              </div>
+              <div className="break-all text-[11px] leading-snug text-[rgb(var(--c-sidebar-muted))]" title={user?.email}>
+                {user?.email}
+              </div>
             </div>
           </div>
-          <button
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sidebar-text transition-colors hover:bg-[rgb(var(--c-sidebar-hover))] hover:text-[rgb(var(--c-sidebar-title))]"
-          >
-            {theme === 'dark' ? <Sun size={16} strokeWidth={1.7} /> : <Moon size={16} strokeWidth={1.7} />}
-          </button>
-          <button
-            onClick={handleLogout}
-            aria-label="Logout"
-            title="Logout"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sidebar-text transition-colors hover:bg-danger/15 hover:text-danger"
-          >
-            <LogOut size={16} strokeWidth={1.7} />
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-sidebar-text transition-colors hover:bg-[rgb(var(--c-sidebar-hover))] hover:text-[rgb(var(--c-sidebar-title))]"
+            >
+              {theme === 'dark' ? <Sun size={15} strokeWidth={1.7} /> : <Moon size={15} strokeWidth={1.7} />}
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
+            <button
+              onClick={handleLogout}
+              aria-label="Logout"
+              title="Logout"
+              className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-sidebar-text transition-colors hover:bg-danger/15 hover:text-danger"
+            >
+              <LogOut size={15} strokeWidth={1.7} />
+              Logout
+            </button>
+          </div>
         </div>
       </aside>
       {!isCollapsed && (

@@ -27,10 +27,21 @@ export function lightenHex(hex, amount) {
   return ch.join(' ')
 }
 
-export function applyPrimaryColor(hex) {
+const luminance = (hex) => {
+  const [r, g, b] = hexToRgbChannels(hex).split(' ').map(Number)
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255
+}
+
+// Text color that stays readable on top of the brand color.
+const onColor = (hex) => (luminance(hex) > 0.6 ? '20 26 0' : '255 255 255')
+
+// `exact` = the color was picked for this mode, so use it as-is instead of lightening it for dark.
+export function applyPrimaryColor(hex, exact = false) {
   if (!hex) return
   const root = document.documentElement
-  if (root.classList.contains('dark')) {
+  root.style.setProperty('--c-on-primary', onColor(hex))
+  // Light brand colors (like neon lime) already pop on dark; only dark ones need lifting.
+  if (!exact && root.classList.contains('dark') && luminance(hex) < 0.6) {
     root.style.setProperty('--color-primary-rgb', lightenHex(hex, 0.28))
     root.style.setProperty('--color-primary-dark-rgb', lightenHex(hex, 0.18))
     return

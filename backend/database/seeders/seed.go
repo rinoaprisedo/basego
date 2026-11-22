@@ -6,12 +6,12 @@ import (
 	"log"
 	"os"
 
-	"baseadmin/backend/modules/menus"
-	"baseadmin/backend/modules/permissions"
-	"baseadmin/backend/modules/roles"
-	"baseadmin/backend/modules/settings"
-	"baseadmin/backend/modules/users"
-	"baseadmin/backend/utils"
+	"basego/backend/modules/menus"
+	"basego/backend/modules/permissions"
+	"basego/backend/modules/roles"
+	"basego/backend/modules/settings"
+	"basego/backend/modules/users"
+	"basego/backend/utils"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -162,26 +162,24 @@ func seedPermissions(db *gorm.DB, roleID uint64, menuIDs []uint64) {
 
 func seedSettings(db *gorm.DB) {
 	defaults := map[string]settings.SettingType{
-		"app_name":          settings.TypeString,
-		"app_logo":          settings.TypeFile,
-		"app_favicon":       settings.TypeFile,
-		"primary_color":     settings.TypeString,
-		"sidebar_color":     settings.TypeString,
-		"login_badge":       settings.TypeString,
-		"login_headline":    settings.TypeString,
-		"login_description": settings.TypeString,
-		"maintenance_mode":  settings.TypeBoolean,
+		"app_name":           settings.TypeString,
+		"app_logo":           settings.TypeFile,
+		"app_favicon":        settings.TypeFile,
+		"primary_color":      settings.TypeString,
+		"sidebar_color":      settings.TypeString,
+		"primary_color_dark": settings.TypeString,
+		"sidebar_color_dark": settings.TypeString,
+		"maintenance_mode":   settings.TypeBoolean,
 	}
 	values := map[string]string{
-		"app_name":          "BaseProject",
-		"app_logo":          "",
-		"app_favicon":       "",
-		"primary_color":     "#ec4141",
-		"sidebar_color":     "#000000",
-		"login_badge":       "SECURE ACCESS",
-		"login_headline":    "Control everything from *one place.*",
-		"login_description": "Manage users, roles, and system activity with a fast, secure admin console.",
-		"maintenance_mode":  "false",
+		"app_name":           "BaseGO",
+		"app_logo":           "",
+		"app_favicon":        "",
+		"primary_color":      "#5f9d0b",
+		"sidebar_color":      "#161a19",
+		"primary_color_dark": "#c6f24e",
+		"sidebar_color_dark": "#161a19",
+		"maintenance_mode":   "false",
 	}
 	for key, t := range defaults {
 		var s settings.Setting
