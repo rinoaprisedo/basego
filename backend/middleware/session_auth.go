@@ -3,8 +3,8 @@ package middleware
 import (
 	"context"
 
-	"baseadmin/backend/session"
-	"baseadmin/backend/utils"
+	"basego/backend/session"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"

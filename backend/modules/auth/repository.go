@@ -4,8 +4,8 @@ import (
 	"log"
 	"time"
 
-	"baseadmin/backend/modules/users"
-	"baseadmin/backend/session"
+	"basego/backend/modules/users"
+	"basego/backend/session"
 
 	"gorm.io/gorm"
 )

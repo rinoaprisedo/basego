@@ -5,8 +5,8 @@ import (
 	"log"
 	"strings"
 
-	"baseadmin/backend/storage"
-	"baseadmin/backend/utils"
+	"basego/backend/storage"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 )

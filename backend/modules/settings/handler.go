@@ -1,9 +1,9 @@
 package settings
 
 import (
-	"baseadmin/backend/modules/activity_logs"
-	"baseadmin/backend/storage"
-	"baseadmin/backend/utils"
+	"basego/backend/modules/activity_logs"
+	"basego/backend/storage"
+	"basego/backend/utils"
 	"errors"
 
 	"github.com/gin-gonic/gin"

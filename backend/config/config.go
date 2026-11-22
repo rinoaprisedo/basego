@@ -76,7 +76,7 @@ func Load() *Config {
 		DBPort:   getEnv("DB_PORT", "5401"),
 		DBUser:   getEnv("DB_USER", "postgres"),
 		DBPass:   getEnv("DB_PASS", "password"),
-		DBName:   getEnv("DB_NAME", "baseadmin"),
+		DBName:   getEnv("DB_NAME", "basego"),
 
 		RedisHost: getEnv("REDIS_HOST", "localhost"),
 		RedisPort: getEnv("REDIS_PORT", "6301"),

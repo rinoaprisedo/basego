@@ -1,6 +1,6 @@
 package roles
 
-import "baseadmin/backend/utils"
+import "basego/backend/utils"
 
 type Role struct {
 	utils.AuditModel

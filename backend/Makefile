@@ -7,4 +7,4 @@ run: swagger
 	go run main.go
 
 build: swagger
-	go build -o baseadmin main.go
+	go build -o basego main.go

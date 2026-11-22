@@ -1,4 +1,4 @@
-# BaseProject (basego)
+# BaseGO (basego)
 
 **Boilerplate untuk mengembangkan sistem aplikasi** dengan tiga lapisan siap pakai:
 
@@ -25,8 +25,8 @@ Runs postgres, redis, backend, and webadmin all as containers, grouped under the
 ```bash
 cp backend/.env.example backend/.env
 docker compose -p basego up -d --build
-docker compose -p basego exec backend ./baseadmin migrate
-docker compose -p basego exec backend ./baseadmin seed
+docker compose -p basego exec backend ./basego migrate
+docker compose -p basego exec backend ./basego seed
 ```
 
 - Backend: http://localhost:8800
@@ -77,7 +77,7 @@ DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
 DB_PASS=password
-DB_NAME=baseadmin
+DB_NAME=basego
 ```
 
 No code changes required — `config/database.go` selects the GORM dialector from `DB_DRIVER`. Re-run `go run main.go migrate` against the new database.

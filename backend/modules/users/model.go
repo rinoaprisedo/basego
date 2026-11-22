@@ -3,8 +3,8 @@ package users
 import (
 	"time"
 
-	"baseadmin/backend/modules/roles"
-	"baseadmin/backend/utils"
+	"basego/backend/modules/roles"
+	"basego/backend/utils"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"

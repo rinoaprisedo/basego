@@ -7,8 +7,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"baseadmin/backend/storage"
-	"baseadmin/backend/utils"
+	"basego/backend/storage"
+	"basego/backend/utils"
 
 	"gorm.io/gorm"
 )

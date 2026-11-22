@@ -3,7 +3,7 @@ package auth
 import (
 	"time"
 
-	"baseadmin/backend/middleware"
+	"basego/backend/middleware"
 
 	"github.com/gin-gonic/gin"
 )

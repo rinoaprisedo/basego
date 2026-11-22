@@ -3,7 +3,7 @@ package activity_logs
 import (
 	"errors"
 
-	"baseadmin/backend/utils"
+	"basego/backend/utils"
 )
 
 var ErrNotFound = errors.New("activity log not found")

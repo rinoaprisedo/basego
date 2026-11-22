@@ -1,4 +1,4 @@
-module baseadmin/backend
+module basego/backend
 
 go 1.26.5
 

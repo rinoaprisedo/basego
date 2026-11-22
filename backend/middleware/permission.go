@@ -1,7 +1,7 @@
 package middleware
 
 import (
-	"baseadmin/backend/utils"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 )

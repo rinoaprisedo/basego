@@ -4,12 +4,12 @@ import (
 	"errors"
 	"strconv"
 
-	"baseadmin/backend/config"
-	"baseadmin/backend/middleware"
-	"baseadmin/backend/modules/activity_logs"
-	"baseadmin/backend/modules/users"
-	"baseadmin/backend/session"
-	"baseadmin/backend/utils"
+	"basego/backend/config"
+	"basego/backend/middleware"
+	"basego/backend/modules/activity_logs"
+	"basego/backend/modules/users"
+	"basego/backend/session"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"

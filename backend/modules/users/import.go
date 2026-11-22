@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"baseadmin/backend/middleware"
-	"baseadmin/backend/modules/activity_logs"
-	"baseadmin/backend/modules/roles"
-	"baseadmin/backend/utils"
+	"basego/backend/middleware"
+	"basego/backend/modules/activity_logs"
+	"basego/backend/modules/roles"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 	"github.com/xuri/excelize/v2"

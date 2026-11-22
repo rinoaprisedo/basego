@@ -1,7 +1,7 @@
 package auth
 
 import (
-	"baseadmin/backend/utils"
+	"basego/backend/utils"
 
 	"golang.org/x/crypto/bcrypt"
 )

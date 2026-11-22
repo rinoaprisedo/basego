@@ -3,13 +3,13 @@ package migrations
 import (
 	"log"
 
-	"baseadmin/backend/modules/activity_logs"
-	"baseadmin/backend/modules/dev_tickets"
-	"baseadmin/backend/modules/menus"
-	"baseadmin/backend/modules/permissions"
-	"baseadmin/backend/modules/roles"
-	"baseadmin/backend/modules/settings"
-	"baseadmin/backend/modules/users"
+	"basego/backend/modules/activity_logs"
+	"basego/backend/modules/dev_tickets"
+	"basego/backend/modules/menus"
+	"basego/backend/modules/permissions"
+	"basego/backend/modules/roles"
+	"basego/backend/modules/settings"
+	"basego/backend/modules/users"
 
 	"gorm.io/gorm"
 )

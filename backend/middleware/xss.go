@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"io"
 
-	"baseadmin/backend/utils"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 )

@@ -1,4 +1,4 @@
-# baseadmin_app
+# basego_app
 
 A new Flutter project.
 

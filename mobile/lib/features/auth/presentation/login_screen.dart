@@ -47,7 +47,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final appName = ref.watch(settingsProvider).value?.appName ?? 'BaseProject';
+    final appName = ref.watch(settingsProvider).value?.appName ?? 'BaseGO';
 
     return Scaffold(
       body: SafeArea(

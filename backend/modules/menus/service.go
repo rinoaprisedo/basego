@@ -3,7 +3,7 @@ package menus
 import (
 	"errors"
 
-	"baseadmin/backend/middleware"
+	"basego/backend/middleware"
 )
 
 var (

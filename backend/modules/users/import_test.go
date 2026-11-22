@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"baseadmin/backend/modules/roles"
+	"basego/backend/modules/roles"
 )
 
 func lookups() importLookups {

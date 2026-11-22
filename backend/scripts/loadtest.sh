@@ -10,7 +10,7 @@ export PATH=/opt/homebrew/bin:$HOME/go/bin:$PATH
 P=bgload; B=http://localhost:18800/api/v1; STATE=/tmp/bgload.state
 OVR=/tmp/bgload.override.yml
 dc() { docker compose -p $P -f "$ROOT/docker-compose.yml" -f $OVR "$@"; }
-pg() { dc exec -T postgres psql -U postgres -d baseadmin -Atq "$@"; }
+pg() { dc exec -T postgres psql -U postgres -d basego -Atq "$@"; }
 
 cat > $OVR <<'YML'
 services:
@@ -40,8 +40,8 @@ login() { # email password -> "session csrf"
 case "${1:-}" in
 up)
   dc up -d --build backend >/dev/null; sleep 6
-  dc exec -T backend ./baseadmin migrate >/dev/null 2>&1
-  PW=$(dc exec -T backend ./baseadmin seed 2>&1 | grep -o 'generated password: [^ ]*' | awk '{print $3}')
+  dc exec -T backend ./basego migrate >/dev/null 2>&1
+  PW=$(dc exec -T backend ./basego seed 2>&1 | grep -o 'generated password: [^ ]*' | awk '{print $3}')
   [ -n "$PW" ] || PW=$(cat $STATE.pw)
   echo "$PW" > $STATE.pw
   read -r ADM ACSRF <<<"$(login admin@example.com "$PW")"

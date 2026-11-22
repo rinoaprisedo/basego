@@ -1,6 +1,6 @@
 package menus
 
-import "baseadmin/backend/utils"
+import "basego/backend/utils"
 
 type MenuSection struct {
 	utils.AuditModel

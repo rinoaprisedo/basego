@@ -6,7 +6,7 @@ backend/storage/private/
 .ticket.env
 node_modules/
 dist/
-backend/baseadmin
+backend/basego
 backend/docs/
 *.log
 .DS_Store

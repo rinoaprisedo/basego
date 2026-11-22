@@ -1,4 +1,4 @@
-package com.baseadmin.baseadmin_app
+package com.basego.basego_app
 
 import io.flutter.embedding.android.FlutterActivity
 

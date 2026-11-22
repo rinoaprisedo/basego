@@ -4,10 +4,10 @@ import (
 	"errors"
 	"strings"
 
-	"baseadmin/backend/config"
-	"baseadmin/backend/modules/activity_logs"
-	"baseadmin/backend/storage"
-	"baseadmin/backend/utils"
+	"basego/backend/config"
+	"basego/backend/modules/activity_logs"
+	"basego/backend/storage"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"

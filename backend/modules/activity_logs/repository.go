@@ -3,7 +3,7 @@ package activity_logs
 import (
 	"fmt"
 
-	"baseadmin/backend/utils"
+	"basego/backend/utils"
 
 	"gorm.io/gorm"
 )

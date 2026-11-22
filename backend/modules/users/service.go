@@ -5,10 +5,10 @@ import (
 	"errors"
 	"mime/multipart"
 
-	"baseadmin/backend/middleware"
-	"baseadmin/backend/session"
-	"baseadmin/backend/storage"
-	"baseadmin/backend/utils"
+	"basego/backend/middleware"
+	"basego/backend/session"
+	"basego/backend/storage"
+	"basego/backend/utils"
 
 	"github.com/redis/go-redis/v9"
 	"golang.org/x/crypto/bcrypt"

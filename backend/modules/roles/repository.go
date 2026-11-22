@@ -1,8 +1,8 @@
 package roles
 
 import (
-	"baseadmin/backend/modules/permissions"
-	"baseadmin/backend/utils"
+	"basego/backend/modules/permissions"
+	"basego/backend/utils"
 
 	"gorm.io/gorm"
 )

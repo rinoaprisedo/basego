@@ -2,7 +2,7 @@ services:
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_DB: baseadmin
+      POSTGRES_DB: basego
       POSTGRES_USER: postgres
       # Dev default only — set POSTGRES_PASSWORD (shell or a root .env file)
       # for anything reachable beyond your machine. The backend below reads
@@ -13,7 +13,7 @@ services:
     volumes: [pgdata:/var/lib/postgresql]
     security_opt: ["no-new-privileges:true"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d baseadmin"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d basego"]
       interval: 10s
       timeout: 5s
       retries: 5

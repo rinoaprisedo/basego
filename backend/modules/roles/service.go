@@ -3,9 +3,9 @@ package roles
 import (
 	"errors"
 
-	"baseadmin/backend/middleware"
-	"baseadmin/backend/modules/permissions"
-	"baseadmin/backend/utils"
+	"basego/backend/middleware"
+	"basego/backend/modules/permissions"
+	"basego/backend/utils"
 )
 
 var (

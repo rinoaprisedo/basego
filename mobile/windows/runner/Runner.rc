@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.baseadmin" "\0"
-            VALUE "FileDescription", "baseadmin_app" "\0"
+            VALUE "CompanyName", "com.basego" "\0"
+            VALUE "FileDescription", "basego_app" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "baseadmin_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.baseadmin. All rights reserved." "\0"
-            VALUE "OriginalFilename", "baseadmin_app.exe" "\0"
-            VALUE "ProductName", "baseadmin_app" "\0"
+            VALUE "InternalName", "basego_app" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.basego. All rights reserved." "\0"
+            VALUE "OriginalFilename", "basego_app.exe" "\0"
+            VALUE "ProductName", "basego_app" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -3,8 +3,8 @@ package roles
 import (
 	"errors"
 
-	"baseadmin/backend/modules/activity_logs"
-	"baseadmin/backend/utils"
+	"basego/backend/modules/activity_logs"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"

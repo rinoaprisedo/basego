@@ -1,8 +1,8 @@
 package activity_logs
 
 import (
-	"baseadmin/backend/config"
-	"baseadmin/backend/utils"
+	"basego/backend/config"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"baseadmin/backend/config"
+	"basego/backend/config"
 )
 
 func TestHashSlotsBoundConcurrencyAndShedLoad(t *testing.T) {

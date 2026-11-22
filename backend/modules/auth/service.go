@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"baseadmin/backend/config"
-	"baseadmin/backend/modules/users"
-	"baseadmin/backend/session"
+	"basego/backend/config"
+	"basego/backend/modules/users"
+	"basego/backend/session"
 
 	"github.com/redis/go-redis/v9"
 )

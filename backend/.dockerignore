@@ -1,7 +1,7 @@
 .env
 .env.*
 !.env.example
-baseadmin
+basego
 docs
 storage/uploads/*
 !storage/uploads/.gitkeep

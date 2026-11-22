@@ -1,7 +1,7 @@
-// Package main wires up the BaseProject backend: config, database, redis,
+// Package main wires up the BaseGO backend: config, database, redis,
 // middleware stack, module routes, and the migrate/seed CLI subcommands.
 //
-// @title						BaseProject API
+// @title						BaseGO API
 // @version					1.2.0
 // @description				Admin Panel Base Project API
 // @host						localhost:8800
@@ -23,21 +23,21 @@ import (
 	"syscall"
 	"time"
 
-	"baseadmin/backend/config"
-	"baseadmin/backend/database/migrations"
-	"baseadmin/backend/database/seeders"
-	_ "baseadmin/backend/docs"
-	"baseadmin/backend/middleware"
-	"baseadmin/backend/modules/activity_logs"
-	"baseadmin/backend/modules/auth"
-	"baseadmin/backend/modules/dev_tickets"
-	"baseadmin/backend/modules/files"
-	"baseadmin/backend/modules/menus"
-	"baseadmin/backend/modules/roles"
-	"baseadmin/backend/modules/settings"
-	"baseadmin/backend/modules/users"
-	"baseadmin/backend/storage"
-	"baseadmin/backend/utils"
+	"basego/backend/config"
+	"basego/backend/database/migrations"
+	"basego/backend/database/seeders"
+	_ "basego/backend/docs"
+	"basego/backend/middleware"
+	"basego/backend/modules/activity_logs"
+	"basego/backend/modules/auth"
+	"basego/backend/modules/dev_tickets"
+	"basego/backend/modules/files"
+	"basego/backend/modules/menus"
+	"basego/backend/modules/roles"
+	"basego/backend/modules/settings"
+	"basego/backend/modules/users"
+	"basego/backend/storage"
+	"basego/backend/utils"
 
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
@@ -141,7 +141,7 @@ func main() {
 	devTicketsHandler.RegisterRoutes(api, guard, uploadLimiter)
 	devTicketsHandler.RegisterClaudeRoutes(api)
 
-	log.Printf("BaseProject backend listening on :%s (env=%s)", cfg.AppPort, cfg.AppEnv)
+	log.Printf("BaseGO backend listening on :%s (env=%s)", cfg.AppPort, cfg.AppEnv)
 	// Explicit timeouts: router.Run() has none, which leaves the server open to
 	// slow-header/slow-body (Slowloris) connections that pin goroutines.
 	srv := &http.Server{
