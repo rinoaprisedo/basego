@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { TableSkeleton } from './Skeleton'
 import EmptyState from './EmptyState'
@@ -30,6 +31,13 @@ function pageRange(current, total) {
   return withDots
 }
 
+const AUTO_MIN = 5
+const AUTO_MAX = 100
+const AUTO_ROW_FALLBACK = 47
+const AUTO_HEAD_FALLBACK = 40
+const AUTO_FOOTER = 64 // pagination bar
+const AUTO_BOTTOM_GAP = 24 // page padding under the table
+
 // columns: [{ key, label, sortable, render }]
 function Table({
   columns,
@@ -42,6 +50,8 @@ function Table({
   onSortChange,
   page = 1,
   limit = 10,
+  auto = false,
+  onAutoLimit,
   total = 0,
   onPageChange,
   onLimitChange,
@@ -50,6 +60,35 @@ function Table({
   // Standard sizes plus whatever is active (e.g. a custom default from Settings).
   const pageSizeOptions = [...new Set([10, 20, 25, 50, 100, limit])].sort((a, b) => a - b)
   const totalPages = Math.max(1, Math.ceil(total / limit))
+  const rootRef = useRef(null)
+  const hasRows = data.length > 0
+
+  // Auto rows-per-page: fit as many rows as the space below the table's top edge
+  // allows, using the measured row height once rows exist.
+  useEffect(() => {
+    if (!auto || !onAutoLimit) return undefined
+    let raf
+    const measure = () => {
+      const root = rootRef.current
+      if (!root) return
+      const top = root.getBoundingClientRect().top + window.scrollY
+      const rowH = root.querySelector('tbody tr')?.getBoundingClientRect().height || AUTO_ROW_FALLBACK
+      const headH = root.querySelector('thead')?.getBoundingClientRect().height || AUTO_HEAD_FALLBACK
+      const toolbarH = root.firstElementChild?.getBoundingClientRect().height || 0
+      const free = window.innerHeight - top - toolbarH - headH - AUTO_FOOTER - AUTO_BOTTOM_GAP
+      onAutoLimit(Math.min(AUTO_MAX, Math.max(AUTO_MIN, Math.floor(free / rowH))))
+    }
+    const onResize = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(measure)
+    }
+    measure()
+    window.addEventListener('resize', onResize)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [auto, onAutoLimit, hasRows])
 
   const handleSort = (col) => {
     if (!col.sortable || !onSortChange) return
@@ -61,7 +100,7 @@ function Table({
   }
 
   return (
-    <div className="rounded-lg border border-surface-border bg-surface-card shadow-card">
+    <div ref={rootRef} className="rounded-lg border border-surface-border bg-surface-card shadow-card">
       <PageToolbar search={search} onSearchChange={onSearchChange} />
 
       {loading ? (
@@ -110,14 +149,15 @@ function Table({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border p-4 text-[13px]">
           <div className="flex items-center gap-2 text-text-secondary">
             <span>Rows per page</span>
-            <div className="w-[84px]">
+            <div className="w-[104px]">
               <Select
                 compact
                 aria-label="Rows per page"
-                value={limit}
-                onChange={(e) => onLimitChange?.(Number(e.target.value))}
+                value={auto ? 'auto' : limit}
+                onChange={(e) => onLimitChange?.(e.target.value === 'auto' ? 'auto' : Number(e.target.value))}
                 className="h-7 rounded-md border px-2 pr-6 text-xs"
               >
+                <option value="auto">Auto ({limit})</option>
                 {pageSizeOptions.map((n) => (
                   <option key={n} value={n}>
                     {n}
@@ -149,7 +189,7 @@ function Table({
                   onClick={() => onPageChange(p)}
                   className={`h-[30px] w-[30px] rounded-[7px] border text-xs transition-colors duration-100 ${
                     p === page
-                      ? 'border-primary bg-primary text-white'
+                      ? 'border-primary bg-primary text-on-primary'
                       : 'border-surface-border text-text-secondary hover:bg-surface-hover hover:border-surface-border-hover'
                   }`}
                 >

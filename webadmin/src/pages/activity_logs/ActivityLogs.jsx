@@ -10,14 +10,14 @@ import Select from '../../components/ui/Select'
 import { Menubar, MenubarLabel, MenubarSeparator, MenubarMenu } from '../../components/ui/Menubar'
 import ActivityLogDetailModal from './ActivityLogDetailModal'
 import { getActivityLogs, getActivityLogModules } from '../../api/activityLogs'
-import useSettingsStore from '../../store/settingsStore'
+import usePageLimit from '../../hooks/usePageLimit'
 import usePageActions from '../../hooks/usePageActions'
 
 const actionVariant = { create: 'success', update: 'primary', delete: 'danger', login: 'success', logout: 'neutral', view: 'neutral' }
 
 function ActivityLogs() {
   const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState(() => useSettingsStore.getState().pageSize)
+  const { limit, auto, changeLimit, setLimit } = usePageLimit()
   const [search, setSearch] = useState('')
   const [module, setModule] = useState('')
   const [action, setAction] = useState('')
@@ -191,10 +191,12 @@ function ActivityLogs() {
         }}
         page={page}
         limit={limit}
+        auto={auto}
+        onAutoLimit={setLimit}
         total={data?.meta?.total || 0}
         onPageChange={setPage}
         onLimitChange={(l) => {
-          setLimit(l)
+          changeLimit(l)
           setPage(1)
         }}
         onRowClick={(row) => setSelected(row)}

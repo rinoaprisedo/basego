@@ -10,7 +10,7 @@ import { Menubar, MenubarAction, MenubarLabel, MenubarSeparator } from '../../co
 import RoleFormModal from './RoleFormModal'
 import { getRoles, createRole, updateRole, deleteRole } from '../../api/roles'
 import usePermission from '../../hooks/usePermission'
-import useSettingsStore from '../../store/settingsStore'
+import usePageLimit from '../../hooks/usePageLimit'
 import usePageActions from '../../hooks/usePageActions'
 
 function Roles() {
@@ -18,7 +18,7 @@ function Roles() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState(() => useSettingsStore.getState().pageSize)
+  const { limit, auto, changeLimit, setLimit } = usePageLimit()
   const [search, setSearch] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState(null)
@@ -135,10 +135,12 @@ function Roles() {
         }}
         page={page}
         limit={limit}
+        auto={auto}
+        onAutoLimit={setLimit}
         total={data?.meta?.total || 0}
         onPageChange={setPage}
         onLimitChange={(l) => {
-          setLimit(l)
+          changeLimit(l)
           setPage(1)
         }}
       />

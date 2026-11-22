@@ -15,7 +15,7 @@ import { getUsers, createUser, updateUser, deleteUser, exportUsersCsv, exportUse
 import { getRoles } from '../../api/roles'
 import useAuthStore from '../../store/authStore'
 import usePermission from '../../hooks/usePermission'
-import useSettingsStore from '../../store/settingsStore'
+import usePageLimit from '../../hooks/usePageLimit'
 import usePageActions from '../../hooks/usePageActions'
 
 const statusVariant = { active: 'success', inactive: 'neutral', suspended: 'danger' }
@@ -25,7 +25,7 @@ function Users() {
   const currentUser = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState(() => useSettingsStore.getState().pageSize)
+  const { limit, auto, changeLimit, setLimit } = usePageLimit()
   const [importOpen, setImportOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('created_at')
@@ -247,10 +247,12 @@ function Users() {
         }}
         page={page}
         limit={limit}
+        auto={auto}
+        onAutoLimit={setLimit}
         total={data?.meta?.total || 0}
         onPageChange={setPage}
         onLimitChange={(l) => {
-          setLimit(l)
+          changeLimit(l)
           setPage(1)
         }}
       />
