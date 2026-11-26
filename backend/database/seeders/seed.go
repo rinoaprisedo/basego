@@ -120,7 +120,7 @@ func seedMenus(db *gorm.DB) []uint64 {
 		{
 			Section: menus.MenuSection{Name: "Development", Icon: "Code", Order: 4},
 			Menus: []menuDef{
-				{Name: "Tiket Dev", Icon: "Ticket", Path: "dev-tickets"},
+				{Name: "Dev Tickets", Icon: "Ticket", Path: "dev-tickets"},
 			},
 		},
 	}
