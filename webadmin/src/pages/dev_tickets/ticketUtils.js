@@ -1,23 +1,26 @@
 import toast from 'react-hot-toast'
 
+// Status colors follow the workflow, so the further along, the greener:
+// reopen red → open orange → in progress amber → need info yellow →
+// done dev lime → ready to test green → closed deep green.
 export const STATUS_STYLE = {
-  open: 'bg-surface-hover text-text-secondary',
-  in_progress: 'bg-info-bg text-info',
-  need_info: 'bg-warning-bg text-warning',
-  done_dev: 'bg-[#efe9fd] text-[#6d4ad6] dark:bg-[#2b2547] dark:text-[#b9a6f7]',
-  deployed: 'bg-success-bg text-success',
-  closed: 'bg-surface-hover text-text-tertiary',
-  reopen: 'bg-danger-bg text-danger',
+  reopen: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
+  open: 'bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300',
+  in_progress: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+  need_info: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300',
+  done_dev: 'bg-lime-100 text-lime-800 dark:bg-lime-950 dark:text-lime-300',
+  deployed: 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300',
+  closed: 'bg-emerald-200 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-200',
 }
 
 export const STATUS_DOT = {
-  open: 'bg-text-tertiary',
-  in_progress: 'bg-info',
-  need_info: 'bg-warning',
-  done_dev: 'bg-[#6d4ad6] dark:bg-[#9c84ee]',
-  deployed: 'bg-success',
-  closed: 'bg-surface-border-hover',
-  reopen: 'bg-danger',
+  reopen: 'bg-red-500',
+  open: 'bg-orange-500',
+  in_progress: 'bg-amber-500',
+  need_info: 'bg-yellow-500',
+  done_dev: 'bg-lime-500',
+  deployed: 'bg-green-500',
+  closed: 'bg-emerald-700 dark:bg-emerald-500',
 }
 
 export const PRIORITY_STYLE = {
@@ -33,12 +36,22 @@ export const CATEGORY_STYLE = {
   Improvement: 'border-success/30 text-success',
 }
 
+// Issue/steps/expected are Markdown; list rows and the like want one plain line.
+export const plainText = (md) =>
+  (md || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+[.)])\s+/gm, '')
+    .replace(/[*_~`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+
 export const STATUS_LABEL = {
   open: 'Open',
   in_progress: 'In Progress',
   need_info: 'Need Info',
   done_dev: 'Done Dev',
-  deployed: 'Deployed',
+  deployed: 'Ready to Test',
   closed: 'Closed',
   reopen: 'Re Open',
 }

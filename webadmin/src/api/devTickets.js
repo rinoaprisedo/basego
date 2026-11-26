@@ -17,3 +17,4 @@ export const uploadTicketAttachment = (file) => {
 export const getApiTokens = () => client.get('/dev-tickets/tokens').then((r) => r.data)
 export const createApiToken = (name) => client.post('/dev-tickets/tokens', { name }).then((r) => r.data)
 export const deleteApiToken = (uuid) => client.delete(`/dev-tickets/tokens/${uuid}`).then((r) => r.data)
+export const getTicketAnalytics = (days) => client.get('/dev-tickets/analytics', { params: { days } }).then((r) => r.data)

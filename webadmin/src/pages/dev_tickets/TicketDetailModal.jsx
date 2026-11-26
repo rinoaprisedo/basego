@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { formatDateTime } from '../../utils/date'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Bot, Copy, Pencil, Ticket, AlertCircle, CheckCircle2, ListOrdered, Send, Trash2, ArrowRightLeft, Terminal } from 'lucide-react'
+import { Bot, Pencil, Ticket, AlertCircle, CheckCircle2, ListOrdered, Send, Trash2, ArrowRightLeft } from 'lucide-react'
 import Modal from '../../components/ui/Modal'
 import Button from '../../components/ui/Button'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import Thumb from '../../components/ui/Thumb'
+import { RichText } from '../../components/ui/RichEditor'
 import { getTicket, setTicketStatus, addTicketComment } from '../../api/devTickets'
-import { buildPrompt, copyText } from './ticketUtils'
 import { CategoryBadge, Linkified, Platform, PriorityBadge, StatusBadge } from './TicketBits'
 import { cn } from '../../utils/cn'
 
@@ -43,23 +43,6 @@ function DetailCard({ icon: Icon, title, tone, children }) {
       </p>
       {children}
     </div>
-  )
-}
-
-// "1. login\n2. buka users" → numbered steps; the typed numbering is replaced by the badges.
-function Steps({ text }) {
-  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
-  return (
-    <ol className="space-y-2">
-      {lines.map((line, i) => (
-        <li key={i} className="flex items-start gap-2.5">
-          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-info-bg text-[11px] font-bold text-info">
-            {i + 1}
-          </span>
-          <Linkified text={line.replace(/^\d+[.)]\s*/, '')} className="text-sm text-text-primary" />
-        </li>
-      ))}
-    </ol>
   )
 }
 
@@ -128,19 +111,19 @@ function TicketDetailModal({ number, onClose, meta, canEdit, canDelete, onEdit, 
             </div>
 
             <DetailCard icon={AlertCircle} title="Issue" tone="danger">
-              <Linkified text={t.issue} className="text-sm leading-relaxed text-text-primary" />
+              <RichText value={t.issue} />
             </DetailCard>
 
             {(t.steps || t.expected) && (
               <div className="grid items-stretch gap-4 sm:grid-cols-2">
                 {t.steps && (
                   <DetailCard icon={ListOrdered} title="Langkah reproduksi" tone="info">
-                    <Steps text={t.steps} />
+                    <RichText value={t.steps} />
                   </DetailCard>
                 )}
                 {t.expected && (
                   <DetailCard icon={CheckCircle2} title="Hasil yang diharapkan" tone="success">
-                    <Linkified text={t.expected} className="text-sm leading-relaxed text-text-primary" />
+                    <RichText value={t.expected} />
                   </DetailCard>
                 )}
               </div>
@@ -213,19 +196,6 @@ function TicketDetailModal({ number, onClose, meta, canEdit, canDelete, onEdit, 
           </div>
 
           <aside className="space-y-4 lg:border-l lg:border-surface-border lg:pl-6">
-            <Button className="w-full" onClick={() => copyText(buildPrompt(t), 'Prompt disalin — tempel ke Claude Code')}>
-              <Copy size={15} /> Salin prompt Claude
-            </Button>
-            <button
-              type="button"
-              onClick={() => copyText(`kerjakan tiket ${t.number}`, 'Disalin')}
-              className="flex w-full items-center gap-2 rounded-md border border-dashed border-surface-border px-3 py-2 text-left font-mono text-xs text-text-secondary hover:bg-surface-hover"
-              title="Versi pendek — Claude mengambil detail sendiri lewat CLI"
-            >
-              <Terminal size={13} className="shrink-0" />
-              kerjakan tiket {t.number}
-            </button>
-
             {canEdit && meta && (
               <div className="space-y-3">
                 <Select

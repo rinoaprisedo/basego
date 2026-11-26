@@ -29,6 +29,7 @@ func NewHandler(db *gorm.DB, private storage.StorageInterface) *Handler {
 func (h *Handler) RegisterRoutes(rg *gin.RouterGroup, guard func(menuPath, action string) gin.HandlerFunc, uploadLimiter gin.HandlerFunc) {
 	g := rg.Group("/dev-tickets")
 	g.GET("/meta", guard(menu, "view"), h.Meta)
+	g.GET("/analytics", guard(menu, "view"), h.Analytics)
 	g.GET("", guard(menu, "view"), h.List)
 	g.POST("", guard(menu, "create"), h.Create)
 	g.POST("/import", guard(menu, "create"), h.Import)
@@ -125,6 +126,26 @@ func (h *Handler) Meta(c *gin.Context) {
 		return
 	}
 	utils.Success(c, 200, "ok", m)
+}
+
+// Analytics godoc
+// @Summary		Ticket analytics (status, priority, category, platform, module, trend)
+// @Tags			dev-tickets
+// @Security		SessionCookie
+// @Param			days	query	int	false	"Window in days (7, 30, 90); 0 or empty = all time"
+// @Success		200	{object}	utils.Response
+// @Router			/dev-tickets/analytics [get]
+func (h *Handler) Analytics(c *gin.Context) {
+	days, _ := strconv.Atoi(c.Query("days"))
+	if days < 0 || days > 365 {
+		days = 0
+	}
+	a, err := h.svc.Analytics(days)
+	if err != nil {
+		utils.Error(c, 500, "gagal memuat analitik tiket")
+		return
+	}
+	utils.Success(c, 200, "ok", a)
 }
 
 // List godoc

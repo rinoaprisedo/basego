@@ -15,33 +15,39 @@ import usePermission from '../../hooks/usePermission'
 import useFilters, { compact } from '../../hooks/useFilters'
 import useDebouncedValue from '../../hooks/useDebouncedValue'
 import { deleteTicket, getTicketMeta, getTickets } from '../../api/devTickets'
-import { STATUS_DOT, buildPrompt, copyText } from './ticketUtils'
+import { STATUS_DOT, buildPrompt, copyText, plainText } from './ticketUtils'
 import { CategoryBadge, Platform, PriorityBadge, StatusBadge } from './TicketBits'
 import TicketFormModal from './TicketFormModal'
 import TicketDetailModal from './TicketDetailModal'
 import ImportModal from './ImportModal'
 import ClaudeAccessModal from './ClaudeAccessModal'
+import TicketAnalytics from './TicketAnalytics'
 import { cn } from '../../utils/cn'
 
 const MENU = 'dev-tickets'
 const INITIAL_FILTERS = { platform: '', role: '', priority: '', category: '', module: '' }
 
-// Statuses that need someone's attention get a solid badge.
-const ATTENTION_BADGE = {
-  open: 'bg-primary text-on-primary',
-  reopen: 'bg-danger text-white',
-  need_info: 'bg-warning text-white',
+// Count badge per tab, in the same status colors as the status badges.
+const TAB_BADGE = {
+  'open,reopen': 'bg-orange-500 text-white',
+  in_progress: 'bg-amber-500 text-white',
+  need_info: 'bg-yellow-500 text-white',
+  done_dev: 'bg-lime-600 text-white',
+  deployed: 'bg-green-600 text-white',
+  closed: 'bg-emerald-700 text-white',
 }
 
+const ANALYTICS = 'analytics'
+
 const TABS = [
+  { key: ANALYTICS, label: 'Analitik' },
   { key: '', label: 'Semua' },
-  { key: 'open', label: 'Open' },
+  { key: 'open,reopen', label: 'Open' },
   { key: 'in_progress', label: 'In Progress' },
   { key: 'need_info', label: 'Need Info' },
   { key: 'done_dev', label: 'Done Dev' },
-  { key: 'deployed', label: 'Deployed' },
+  { key: 'deployed', label: 'Ready to Test' },
   { key: 'closed', label: 'Closed' },
-  { key: 'reopen', label: 'Re Open' },
 ]
 
 function DevTickets() {
@@ -76,6 +82,7 @@ function DevTickets() {
     queryFn: () =>
       getTickets(compact({ page, limit, search: debouncedSearch, sort_by: sortBy, sort_dir: sortDir, status: tab, ...filters })),
     placeholderData: keepPreviousData,
+    enabled: tab !== ANALYTICS,
   })
 
   const deleteMutation = useMutation({
@@ -91,7 +98,7 @@ function DevTickets() {
   })
 
   const tabCount = (key) => {
-    if (!counts) return null
+    if (!counts || key === ANALYTICS) return null
     if (!key) return counts.total
     return key.split(',').reduce((n, k) => n + (counts.status[k] || 0), 0)
   }
@@ -117,7 +124,7 @@ function DevTickets() {
       label: 'Issue',
       render: (row) => (
         <div className="flex max-w-md items-start gap-1.5">
-          <span className="line-clamp-2 text-text-secondary">{row.issue}</span>
+          <span className="line-clamp-2 text-text-secondary">{plainText(row.issue)}</span>
           {row.attachments?.length > 0 && (
             <span className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 text-[11px] text-text-tertiary">
               <Paperclip size={11} />
@@ -151,7 +158,8 @@ function DevTickets() {
 
   usePageActions(
     useMemo(
-      () => (
+      () =>
+        tab === ANALYTICS ? null : (
         <Menubar>
           <MenubarLabel>Tiket</MenubarLabel>
           <MenubarSeparator />
@@ -183,7 +191,7 @@ function DevTickets() {
           <MenubarAction label="Akses Claude" icon={Bot} onClick={() => setAccess(true)} />
         </Menubar>
       ),
-      [canCreate, meta, active, field, apply, reset],
+      [tab, canCreate, meta, active, field, apply, reset],
     ),
   )
 
@@ -193,7 +201,7 @@ function DevTickets() {
         <div className="flex gap-1 overflow-x-auto rounded-lg border border-surface-border bg-surface-card p-1 [scrollbar-width:none]">
           {TABS.map((t) => {
             const n = tabCount(t.key)
-            const single = t.key && !t.key.includes(',')
+            const single = t.key && t.key !== ANALYTICS && !t.key.includes(',')
             return (
               <button
                 key={t.key || 'all'}
@@ -213,7 +221,7 @@ function DevTickets() {
                         ? 'bg-white text-primary'
                         : n === 0
                           ? 'bg-surface-hover font-medium text-text-tertiary'
-                          : ATTENTION_BADGE[t.key] || 'bg-primary/15 text-primary',
+                          : TAB_BADGE[t.key] || 'bg-primary/15 text-primary',
                     )}
                   >
                     {n}
@@ -230,30 +238,34 @@ function DevTickets() {
         )}
       </div>
 
-      <Table
-        columns={columns}
-        data={data?.data || []}
-        loading={isLoading}
-        search={search}
-        onSearchChange={setSearch}
-        sortBy={sortBy}
-        sortDir={sortDir}
-        onSortChange={(key, dir) => {
-          setSortBy(key)
-          setSortDir(dir)
-        }}
-        page={page}
-        limit={limit}
-        auto={auto}
-        onAutoLimit={setLimit}
-        total={data?.meta?.total || 0}
-        onPageChange={setPage}
-        onLimitChange={(l) => {
-          changeLimit(l)
-          setPage(1)
-        }}
-        onRowClick={(row) => openTicket(row.number)}
-      />
+      {tab === ANALYTICS ? (
+        <TicketAnalytics />
+      ) : (
+        <Table
+          columns={columns}
+          data={data?.data || []}
+          loading={isLoading}
+          search={search}
+          onSearchChange={setSearch}
+          sortBy={sortBy}
+          sortDir={sortDir}
+          onSortChange={(key, dir) => {
+            setSortBy(key)
+            setSortDir(dir)
+          }}
+          page={page}
+          limit={limit}
+          auto={auto}
+          onAutoLimit={setLimit}
+          total={data?.meta?.total || 0}
+          onPageChange={setPage}
+          onLimitChange={(l) => {
+            changeLimit(l)
+            setPage(1)
+          }}
+          onRowClick={(row) => openTicket(row.number)}
+        />
+      )}
 
       <TicketDetailModal
         number={openNumber}

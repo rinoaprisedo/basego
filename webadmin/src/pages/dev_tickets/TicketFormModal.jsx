@@ -6,8 +6,9 @@ import { Bug, Check, ImagePlus, Loader2, MessageSquarePlus, Monitor, Ticket, Tre
 import Modal from '../../components/ui/Modal'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
+import Combobox from '../../components/ui/Combobox'
 import Select from '../../components/ui/Select'
-import Textarea from '../../components/ui/Textarea'
+import { RichEditor } from '../../components/ui/RichEditor'
 import Thumb from '../../components/ui/Thumb'
 import { createTicket, updateTicket, uploadTicketAttachment } from '../../api/devTickets'
 import { splitPlatforms } from './ticketUtils'
@@ -206,6 +207,14 @@ function TicketFormModal({ open, onClose, ticket, meta, onSaved }) {
 
   const submit = (e) => {
     e.preventDefault()
+    if (!form.module.trim()) {
+      toast.error('Modul wajib diisi')
+      return
+    }
+    if (!form.issue.trim()) {
+      toast.error('Issue wajib diisi')
+      return
+    }
     if (!picked.length) {
       toast.error('Pilih minimal satu platform')
       return
@@ -219,30 +228,32 @@ function TicketFormModal({ open, onClose, ticket, meta, onSaved }) {
     <Modal open={open} onClose={onClose} title={editing ? `Edit tiket #${ticket.number}` : 'Tiket baru'}
       description="Catat bug atau tugas untuk tim development."
       icon={Ticket}
-      size="xl"
+      size="2xl"
     >
       <form onSubmit={submit} onPaste={onPaste} className="space-y-4">
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="flex flex-col gap-4">
             <p className="text-[11px] font-semibold uppercase tracking-[.08em] text-text-tertiary">Detail masalah</p>
-            <Textarea
+            <RichEditor
               label="Issue"
-              wrapperClassName="grow"
-              rows={8}
+              minHeight={170}
               value={form.issue}
-              onChange={set('issue')}
+              onChange={(v) => setForm((f) => ({ ...f, issue: v }))}
               placeholder="Apa yang salah / apa yang diminta. Tulis jelas: di layar mana, apa yang terjadi."
-              required
             />
-            <Textarea
+            <RichEditor
               label="Langkah reproduksi (opsional)"
-              wrapperClassName="grow"
-              rows={5}
+              minHeight={120}
               value={form.steps}
-              onChange={set('steps')}
-              placeholder={'1. Login sebagai ikhwan\n2. Buka Profil\n3. …'}
+              onChange={(v) => setForm((f) => ({ ...f, steps: v }))}
+              placeholder="Login sebagai user, buka Profil, …"
             />
-            <Textarea label="Hasil yang diharapkan (opsional)" wrapperClassName="grow" rows={4} value={form.expected} onChange={set('expected')} />
+            <RichEditor
+              label="Hasil yang diharapkan (opsional)"
+              minHeight={90}
+              value={form.expected}
+              onChange={(v) => setForm((f) => ({ ...f, expected: v }))}
+            />
           </div>
 
           <div className="space-y-4">
@@ -259,12 +270,14 @@ function TicketFormModal({ open, onClose, ticket, meta, onSaved }) {
                 ))}
               </Select>
               <div className="col-span-2">
-                <Input label="Modul" list="dev-ticket-modules" value={form.module} onChange={set('module')} placeholder="mis. Profil" required />
-                <datalist id="dev-ticket-modules">
-                  {meta.modules.map((m) => (
-                    <option key={m} value={m} />
-                  ))}
-                </datalist>
+                <Combobox
+                  label="Modul"
+                  value={form.module}
+                  onChange={(v) => setForm((f) => ({ ...f, module: v }))}
+                  options={meta.modules}
+                  placeholder="Pilih dari daftar atau ketik modul baru"
+                  required
+                />
               </div>
               {editing && (
                 <Select label="Status" value={form.status} onChange={set('status')}>

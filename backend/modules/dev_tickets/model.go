@@ -34,7 +34,7 @@ var StatusLabels = map[string]string{
 	StatusInProgress: "In Progress",
 	StatusNeedInfo:   "Need Info",
 	StatusDoneDev:    "Done Dev",
-	StatusDeployed:   "Deployed",
+	StatusDeployed:   "Ready to Test",
 	StatusClosed:     "Closed",
 	StatusReopen:     "Re Open",
 }
