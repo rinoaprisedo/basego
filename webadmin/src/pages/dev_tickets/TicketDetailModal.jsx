@@ -5,10 +5,10 @@ import toast from 'react-hot-toast'
 import { Bot, Pencil, Ticket, AlertCircle, CheckCircle2, ListOrdered, Send, Trash2, ArrowRightLeft } from 'lucide-react'
 import Modal from '../../components/ui/Modal'
 import Button from '../../components/ui/Button'
-import Select from '../../components/ui/Select'
 import Thumb from '../../components/ui/Thumb'
 import { RichText } from '../../components/ui/RichEditor'
 import { getTicket, setTicketStatus, addTicketComment } from '../../api/devTickets'
+import { STATUS_DOT, STATUS_STYLE } from './ticketUtils'
 import { CategoryBadge, Linkified, Platform, PriorityBadge, StatusBadge } from './TicketBits'
 import { cn } from '../../utils/cn'
 
@@ -200,19 +200,31 @@ function TicketDetailModal({ number, onClose, meta, canEdit, canDelete, onEdit, 
 
           <aside className="space-y-4 lg:border-l lg:border-surface-border lg:pl-6">
             {canEdit && meta && (
-              <div className="space-y-3">
-                <Select
-                  label="Status"
-                  value={t.status}
-                  disabled={status.isPending}
-                  onChange={(e) => status.mutate({ status: e.target.value })}
-                >
-                  {meta.statuses.map((s) => (
-                    <option key={s.value} value={s.value}>
-                      {s.label}
-                    </option>
-                  ))}
-                </Select>
+              <div>
+                <p className="mb-1.5 text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Status</p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {meta.statuses.map((st) => {
+                    const on = t.status === st.value
+                    return (
+                      <button
+                        key={st.value}
+                        type="button"
+                        aria-pressed={on}
+                        disabled={status.isPending}
+                        onClick={() => !on && status.mutate({ status: st.value })}
+                        className={cn(
+                          'flex items-center gap-2 rounded-lg border-[1.5px] px-2.5 py-1.5 text-left text-[13px] transition-colors disabled:opacity-60',
+                          on
+                            ? cn('border-current font-semibold', STATUS_STYLE[st.value])
+                            : 'border-surface-border text-text-secondary hover:bg-surface-hover',
+                        )}
+                      >
+                        <span className={cn('h-2 w-2 shrink-0 rounded-full', STATUS_DOT[st.value])} />
+                        <span className="truncate">{st.label}</span>
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             )}
 

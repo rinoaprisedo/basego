@@ -25,9 +25,10 @@ const (
 	StatusDeployed   = "deployed"
 	StatusClosed     = "closed"
 	StatusReopen     = "reopen"
+	StatusOnHold     = "on_hold"
 )
 
-var Statuses = []string{StatusOpen, StatusInProgress, StatusNeedInfo, StatusDoneDev, StatusDeployed, StatusClosed, StatusReopen}
+var Statuses = []string{StatusOpen, StatusInProgress, StatusNeedInfo, StatusDoneDev, StatusDeployed, StatusClosed, StatusReopen, StatusOnHold}
 
 var StatusLabels = map[string]string{
 	StatusOpen:       "Open",
@@ -37,6 +38,7 @@ var StatusLabels = map[string]string{
 	StatusDeployed:   "Ready to Test",
 	StatusClosed:     "Closed",
 	StatusReopen:     "Re Open",
+	StatusOnHold:     "On Hold",
 }
 
 // Claude may only move a ticket through its own work; deploying, closing and

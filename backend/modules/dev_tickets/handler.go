@@ -153,7 +153,7 @@ func (h *Handler) Analytics(c *gin.Context) {
 // @Tags			dev-tickets
 // @Security		SessionCookie
 // @Param			search		query	string	false	"Ticket number (12, #12) or text"
-// @Param			status		query	string	false	"Comma-separated: open,in_progress,need_info,done_dev,deployed,closed,reopen"
+// @Param			status		query	string	false	"Comma-separated: open,in_progress,need_info,done_dev,deployed,closed,reopen,on_hold"
 // @Param			platform	query	string	false	"Platform"
 // @Param			priority	query	string	false	"Priority"
 // @Param			category	query	string	false	"Category"

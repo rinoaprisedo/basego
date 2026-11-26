@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getTicketAnalytics } from '../../api/devTickets'
+import { Bug, MessageSquarePlus, Monitor, TrendingUp } from 'lucide-react'
 import { STATUS_DOT as STATUS_BAR, STATUS_LABEL } from './ticketUtils'
+import { PLATFORM_ICON } from './TicketBits'
 import { cn } from '../../utils/cn'
 
 const RANGES = [
@@ -35,35 +37,6 @@ function Kpi({ label, value, hint }) {
       <div className="mt-1 text-2xl font-bold text-text-primary">{value}</div>
       {hint && <div className="mt-0.5 text-xs text-text-tertiary">{hint}</div>}
     </div>
-  )
-}
-
-// Ranked rows: label, proportional bar, count and share of the total.
-// Zero rows stay listed (dimmed) so the set of categories never shifts.
-function Rows({ items, labelOf = (k) => k, colorOf }) {
-  const max = Math.max(1, ...items.map((i) => i.count))
-  const sum = items.reduce((n, i) => n + i.count, 0)
-  if (!items.length) return <p className="py-10 text-center text-xs text-text-tertiary">Belum ada data</p>
-  return (
-    <ul className="space-y-3">
-      {items.map((i) => (
-        <li key={i.key} className={cn('grid grid-cols-[minmax(80px,120px)_1fr_auto] items-center gap-3', !i.count && 'opacity-50')}>
-          <span className="truncate text-[13px] text-text-secondary" title={labelOf(i.key)}>
-            {labelOf(i.key)}
-          </span>
-          <span className="h-2 overflow-hidden rounded-full bg-surface-hover">
-            <span
-              className={cn('block h-full rounded-full', colorOf?.(i.key) || 'bg-info')}
-              style={{ width: `${(i.count / max) * 100}%` }}
-            />
-          </span>
-          <span className="flex min-w-[64px] items-baseline justify-end gap-1.5 tabular-nums">
-            <b className="text-[13px] text-text-primary">{i.count}</b>
-            <span className="w-9 text-right text-[11px] text-text-tertiary">{sum ? Math.round((i.count / sum) * 100) : 0}%</span>
-          </span>
-        </li>
-      ))}
-    </ul>
   )
 }
 
@@ -133,8 +106,165 @@ function Trend({ points }) {
   )
 }
 
-const PRIORITY_COLOR = { Low: 'bg-text-tertiary', Medium: 'bg-warning', High: 'bg-danger/70', Critical: 'bg-danger' }
-const CATEGORY_COLOR = { Bug: 'bg-danger', Request: 'bg-info', Improvement: 'bg-success' }
+const pct = (n, sum) => (sum ? Math.round((n / sum) * 100) : 0)
+
+function Legend({ items, labelOf = (k) => k, dotOf, className }) {
+  const sum = items.reduce((n, i) => n + i.count, 0)
+  return (
+    <ul className={cn('grid gap-x-8 gap-y-1.5', className)}>
+      {items.map((i) => (
+        <li key={i.key} className={cn('flex items-center gap-2 text-[13px]', !i.count && 'opacity-45')}>
+          <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', dotOf(i.key))} />
+          <span className="truncate text-text-secondary">{labelOf(i.key)}</span>
+          <b className="ml-auto tabular-nums text-text-primary">{i.count}</b>
+          <span className="w-9 text-right text-[11px] tabular-nums text-text-tertiary">{pct(i.count, sum)}%</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// One segmented bar for the whole pipeline, legend underneath.
+function Pipeline({ items }) {
+  const sum = items.reduce((n, i) => n + i.count, 0)
+  return (
+    <div>
+      <div className="mb-4 flex h-5 gap-0.5 overflow-hidden rounded-full bg-surface-hover">
+        {items
+          .filter((i) => i.count)
+          .map((i) => (
+            <div
+              key={i.key}
+              title={`${STATUS_LABEL[i.key]}: ${i.count}`}
+              className={cn('h-full first:rounded-l-full last:rounded-r-full', STATUS_BAR[i.key])}
+              style={{ width: `${(i.count / sum) * 100}%` }}
+            />
+          ))}
+      </div>
+      <Legend items={items} labelOf={(k) => STATUS_LABEL[k] || k} dotOf={(k) => STATUS_BAR[k]} className="sm:grid-cols-2 lg:grid-cols-4" />
+    </div>
+  )
+}
+
+const PRIORITY_STROKE = { Low: 'stroke-slate-400', Medium: 'stroke-amber-500', High: 'stroke-orange-600', Critical: 'stroke-red-600' }
+const PRIORITY_DOT = { Low: 'bg-slate-400', Medium: 'bg-amber-500', High: 'bg-orange-600', Critical: 'bg-red-600' }
+
+function Donut({ items }) {
+  const sum = items.reduce((n, i) => n + i.count, 0)
+  const R = 42
+  const C = 2 * Math.PI * R
+  let offset = 0
+  return (
+    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
+      <div className="relative h-36 w-36 shrink-0">
+        <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+          <circle cx="50" cy="50" r={R} fill="none" strokeWidth="12" className="stroke-surface-hover" />
+          {items
+            .filter((i) => i.count)
+            .map((i) => {
+              const len = (i.count / sum) * C
+              const el = (
+                <circle
+                  key={i.key}
+                  cx="50"
+                  cy="50"
+                  r={R}
+                  fill="none"
+                  strokeWidth="12"
+                  strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`}
+                  strokeDashoffset={-offset}
+                  className={PRIORITY_STROKE[i.key]}
+                >
+                  <title>{`${i.key}: ${i.count}`}</title>
+                </circle>
+              )
+              offset += len
+              return el
+            })}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-2xl font-bold leading-none text-text-primary">{sum}</span>
+          <span className="mt-1 text-[11px] text-text-tertiary">tiket</span>
+        </div>
+      </div>
+      <div className="w-full min-w-0 flex-1">
+        <Legend items={items} dotOf={(k) => PRIORITY_DOT[k]} />
+      </div>
+    </div>
+  )
+}
+
+const CATEGORY_TILE = {
+  Bug: { icon: Bug, cls: 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300' },
+  Request: { icon: MessageSquarePlus, cls: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' },
+  Improvement: { icon: TrendingUp, cls: 'bg-green-50 text-green-700 dark:bg-green-950/60 dark:text-green-300' },
+}
+
+function CategoryTiles({ items }) {
+  const sum = items.reduce((n, i) => n + i.count, 0)
+  return (
+    <div className="grid gap-2.5">
+      {items.map((i) => {
+        const t = CATEGORY_TILE[i.key] || CATEGORY_TILE.Bug
+        const Icon = t.icon
+        return (
+          <div key={i.key} className={cn('flex items-center gap-3 rounded-xl px-4 py-3', t.cls)}>
+            <Icon size={20} className="shrink-0" />
+            <span className="text-[13px] font-medium">{i.key}</span>
+            <span className="ml-auto text-2xl font-bold tabular-nums leading-none">{i.count}</span>
+            <span className="w-9 text-right text-[11px] opacity-70">{pct(i.count, sum)}%</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// Heat tiles: the more tickets, the stronger the tint.
+function PlatformTiles({ items }) {
+  const max = Math.max(1, ...items.map((i) => i.count))
+  return (
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+      {items.map((i) => {
+        const Icon = PLATFORM_ICON[i.key] || Monitor
+        return (
+          <div
+            key={i.key}
+            className="rounded-xl border border-surface-border p-3"
+            style={{ backgroundColor: `rgb(var(--c-info) / ${0.04 + (i.count / max) * 0.22})` }}
+          >
+            <Icon size={18} className="text-info" />
+            <div className="mt-3 text-3xl font-bold leading-none tabular-nums text-text-primary">{i.count}</div>
+            <div className="mt-1 text-[13px] text-text-secondary">{i.key}</div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// Leaderboard: rank, name, count. No bars.
+function Leaderboard({ items }) {
+  if (!items.length) return <p className="py-10 text-center text-xs text-text-tertiary">Belum ada data</p>
+  return (
+    <ol className="grid gap-x-10 gap-y-1 sm:grid-cols-2">
+      {items.map((i, idx) => (
+        <li key={i.key} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface-hover">
+          <span
+            className={cn(
+              'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+              idx === 0 ? 'bg-primary text-on-primary' : 'bg-surface-hover text-text-secondary',
+            )}
+          >
+            {idx + 1}
+          </span>
+          <span className="truncate text-sm font-medium text-text-primary">{i.key}</span>
+          <span className="ml-auto rounded-full bg-warning-bg px-2.5 py-0.5 text-xs font-bold tabular-nums text-warning">{i.count}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
 
 export default function TicketAnalytics() {
   const [days, setDays] = useState(30)
@@ -184,23 +314,25 @@ export default function TicketAnalytics() {
             <Trend points={a.trend} />
           </Card>
 
+          <Card title="Per status">
+            <Pipeline items={a.status} />
+          </Card>
+
           <div className="grid gap-3 lg:grid-cols-3">
-            <Card title="Per status" className="lg:col-span-2">
-              <Rows items={a.status} labelOf={(k) => STATUS_LABEL[k] || k} colorOf={(k) => STATUS_BAR[k]} />
-            </Card>
             <Card title="Per priority">
-              <Rows items={a.priority} colorOf={(k) => PRIORITY_COLOR[k]} />
+              <Donut items={a.priority} />
             </Card>
             <Card title="Per kategori">
-              <Rows items={a.category} colorOf={(k) => CATEGORY_COLOR[k]} />
+              <CategoryTiles items={a.category} />
             </Card>
-            <Card title="Per platform" className="lg:col-span-2">
-              <Rows items={a.platform} colorOf={() => 'bg-info'} />
-            </Card>
-            <Card title="Modul dengan tiket belum selesai terbanyak" className="lg:col-span-3">
-              <Rows items={a.modules} colorOf={() => 'bg-warning'} />
+            <Card title="Per platform">
+              <PlatformTiles items={a.platform} />
             </Card>
           </div>
+
+          <Card title="Modul dengan tiket belum selesai terbanyak">
+            <Leaderboard items={a.modules} />
+          </Card>
         </>
       )}
     </div>

@@ -11,6 +11,7 @@ export const STATUS_STYLE = {
   done_dev: 'bg-lime-100 text-lime-800 dark:bg-lime-950 dark:text-lime-300',
   deployed: 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300',
   closed: 'bg-emerald-200 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-200',
+  on_hold: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
 }
 
 export const STATUS_DOT = {
@@ -21,6 +22,7 @@ export const STATUS_DOT = {
   done_dev: 'bg-lime-500',
   deployed: 'bg-green-500',
   closed: 'bg-emerald-700 dark:bg-emerald-500',
+  on_hold: 'bg-slate-400',
 }
 
 export const PRIORITY_STYLE = {
@@ -53,6 +55,7 @@ export const STATUS_LABEL = {
   done_dev: 'Done Dev',
   deployed: 'Ready to Test',
   closed: 'Closed',
+  on_hold: 'On Hold',
   reopen: 'Re Open',
 }
 

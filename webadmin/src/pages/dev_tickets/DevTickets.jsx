@@ -35,6 +35,7 @@ const TAB_BADGE = {
   done_dev: 'bg-lime-600 text-white',
   deployed: 'bg-green-600 text-white',
   closed: 'bg-emerald-700 text-white',
+  on_hold: 'bg-slate-500 text-white',
 }
 
 const ANALYTICS = 'analytics'
@@ -48,6 +49,7 @@ const TABS = [
   { key: 'done_dev', label: 'Done Dev' },
   { key: 'deployed', label: 'Ready to Test' },
   { key: 'closed', label: 'Closed' },
+  { key: 'on_hold', label: 'On Hold' },
 ]
 
 function DevTickets() {
@@ -117,25 +119,29 @@ function DevTickets() {
       render: (row) => <span className="whitespace-nowrap text-text-secondary">{formatDateTime(row.reported_on)}</span>,
     },
     { key: 'platform', label: 'Platform', render: (row) => <Platform platform={row.platform} /> },
-    { key: 'role', label: 'Role', render: (row) => <span className="whitespace-nowrap text-text-secondary">{row.role}</span> },
-    { key: 'module', label: 'Modul', sortable: true, render: (row) => <span className="font-medium">{row.module}</span> },
     {
-      key: 'issue',
-      label: 'Issue',
+      key: 'module',
+      label: 'Modul',
+      sortable: true,
       render: (row) => (
-        <div className="flex max-w-md items-start gap-1.5">
-          <span className="line-clamp-2 text-text-secondary">{plainText(row.issue)}</span>
-          {row.attachments?.length > 0 && (
-            <span className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 text-[11px] text-text-tertiary">
-              <Paperclip size={11} />
-              {row.attachments.length}
-            </span>
-          )}
+        <div className="w-[36rem] max-w-full">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{row.module}</span>
+            <CategoryBadge category={row.category} />
+          </div>
+          <div className="mt-0.5 flex items-start gap-1.5">
+            <span className="line-clamp-3 text-text-secondary">{plainText(row.issue)}</span>
+            {row.attachments?.length > 0 && (
+              <span className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 text-[11px] text-text-tertiary">
+                <Paperclip size={11} />
+                {row.attachments.length}
+              </span>
+            )}
+          </div>
         </div>
       ),
     },
     { key: 'priority', label: 'Priority', sortable: true, render: (row) => <PriorityBadge priority={row.priority} /> },
-    { key: 'category', label: 'Category', render: (row) => <CategoryBadge category={row.category} /> },
     { key: 'status', label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
   ]
 

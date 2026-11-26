@@ -200,7 +200,7 @@ func call(method, path string, body interface{}, out interface{}) *envelope {
 
 var statusLabels = map[string]string{
 	"open": "Open", "in_progress": "In Progress", "need_info": "Need Info",
-	"done_dev": "Done Dev", "deployed": "Ready to Test", "closed": "Closed", "reopen": "Re Open",
+	"done_dev": "Done Dev", "deployed": "Ready to Test", "closed": "Closed", "reopen": "Re Open", "on_hold": "On Hold",
 }
 
 func list(args []string) {
