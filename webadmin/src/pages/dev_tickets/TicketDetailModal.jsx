@@ -6,7 +6,6 @@ import { Bot, Pencil, Ticket, AlertCircle, CheckCircle2, ListOrdered, Send, Tras
 import Modal from '../../components/ui/Modal'
 import Button from '../../components/ui/Button'
 import Select from '../../components/ui/Select'
-import Textarea from '../../components/ui/Textarea'
 import Thumb from '../../components/ui/Thumb'
 import { RichText } from '../../components/ui/RichEditor'
 import { getTicket, setTicketStatus, addTicketComment } from '../../api/devTickets'
@@ -150,21 +149,25 @@ function TicketDetailModal({ number, onClose, meta, canEdit, canDelete, onEdit, 
 
             <Section title="Timeline">
               {canEdit && (
-                <div className="mb-4 flex items-stretch gap-2">
-                  <div className="flex-1">
-                    <Textarea
-                      rows={2}
-                      value={comment}
-                      onChange={(e) => setComment(e.target.value)}
-                      placeholder="Tulis komentar… (mis. hasil retest QC)"
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && comment.trim()) addComment.mutate()
-                      }}
-                    />
+                <div className="mb-4 overflow-hidden rounded-lg border-[1.5px] border-surface-border bg-field transition-colors focus-within:border-primary">
+                  <textarea
+                    rows={2}
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    placeholder="Tulis komentar… (mis. hasil retest QC)"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && comment.trim()) addComment.mutate()
+                    }}
+                    className="block w-full resize-none bg-transparent px-3 py-2.5 text-sm text-text-primary outline-none placeholder:text-text-tertiary"
+                  />
+                  <div className="flex items-center justify-between gap-2 border-t border-surface-border bg-surface-hover/40 px-2 py-1.5">
+                    <span className="pl-1 text-xs text-text-tertiary">
+                      <kbd className="rounded border border-surface-border px-1">Ctrl/⌘</kbd> + <kbd className="rounded border border-surface-border px-1">Enter</kbd> untuk kirim
+                    </span>
+                    <Button className="!h-8 !px-4" onClick={() => addComment.mutate()} disabled={!comment.trim() || addComment.isPending}>
+                      <Send size={14} /> Kirim
+                    </Button>
                   </div>
-                  <Button className="!h-auto" onClick={() => addComment.mutate()} disabled={!comment.trim() || addComment.isPending} aria-label="Kirim">
-                    <Send size={15} />
-                  </Button>
                 </div>
               )}
               <ol className="relative space-y-3 border-l border-surface-border pl-4">

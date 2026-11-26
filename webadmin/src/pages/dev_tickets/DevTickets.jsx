@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { AlertTriangle, Bot, Copy, FileSpreadsheet, Filter, Paperclip, Plus } from 'lucide-react'
+import { AlertTriangle, Bot, FileSpreadsheet, Filter, Paperclip, Plus } from 'lucide-react'
 import Table from '../../components/ui/Table'
 import Select from '../../components/ui/Select'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
@@ -15,7 +15,7 @@ import usePermission from '../../hooks/usePermission'
 import useFilters, { compact } from '../../hooks/useFilters'
 import useDebouncedValue from '../../hooks/useDebouncedValue'
 import { deleteTicket, getTicketMeta, getTickets } from '../../api/devTickets'
-import { STATUS_DOT, buildPrompt, copyText, plainText } from './ticketUtils'
+import { STATUS_DOT, plainText } from './ticketUtils'
 import { CategoryBadge, Platform, PriorityBadge, StatusBadge } from './TicketBits'
 import TicketFormModal from './TicketFormModal'
 import TicketDetailModal from './TicketDetailModal'
@@ -137,23 +137,6 @@ function DevTickets() {
     { key: 'priority', label: 'Priority', sortable: true, render: (row) => <PriorityBadge priority={row.priority} /> },
     { key: 'category', label: 'Category', render: (row) => <CategoryBadge category={row.category} /> },
     { key: 'status', label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
-    {
-      key: 'actions',
-      label: '',
-      render: (row) => (
-        <button
-          type="button"
-          title="Salin prompt Claude"
-          onClick={(e) => {
-            e.stopPropagation()
-            copyText(buildPrompt(row), `Prompt tiket #${row.number} disalin`)
-          }}
-          className="rounded-md border border-surface-border p-1.5 text-text-tertiary hover:bg-surface-hover hover:text-primary"
-        >
-          <Copy size={15} />
-        </button>
-      ),
-    },
   ]
 
   usePageActions(
