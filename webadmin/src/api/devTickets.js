@@ -7,6 +7,7 @@ export const createTicket = (data) => client.post('/dev-tickets', data).then((r)
 export const importTickets = (rows) => client.post('/dev-tickets/import', { rows }).then((r) => r.data)
 export const updateTicket = (number, data) => client.put(`/dev-tickets/${number}`, data).then((r) => r.data)
 export const setTicketStatus = (number, data) => client.patch(`/dev-tickets/${number}/status`, data).then((r) => r.data)
+export const bulkSetTicketStatus = (numbers, status) => client.patch('/dev-tickets/bulk-status', { numbers, status }).then((r) => r.data)
 export const addTicketComment = (number, body) => client.post(`/dev-tickets/${number}/comments`, { body }).then((r) => r.data)
 export const deleteTicket = (number) => client.delete(`/dev-tickets/${number}`).then((r) => r.data)
 export const uploadTicketAttachment = (file) => {

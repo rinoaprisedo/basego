@@ -5,6 +5,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import toast from 'react-hot-toast'
 import { AlertTriangle, FileSpreadsheet, Filter, Paperclip, Plus } from 'lucide-react'
 import Table from '../../components/ui/Table'
+import Button from '../../components/ui/Button'
 import Select from '../../components/ui/Select'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import FilterPanel from '../../components/ui/FilterPanel'
@@ -14,8 +15,8 @@ import usePageActions from '../../hooks/usePageActions'
 import usePermission from '../../hooks/usePermission'
 import useFilters, { compact } from '../../hooks/useFilters'
 import useDebouncedValue from '../../hooks/useDebouncedValue'
-import { deleteTicket, getTicketMeta, getTickets } from '../../api/devTickets'
-import { STATUS_DOT, plainText } from './ticketUtils'
+import { bulkSetTicketStatus, deleteTicket, getTicketMeta, getTickets } from '../../api/devTickets'
+import { STATUS_DOT, STATUS_LABEL, plainText } from './ticketUtils'
 import { CategoryBadge, Platform, PriorityBadge, StatusBadge } from './TicketBits'
 import TicketFormModal from './TicketFormModal'
 import TicketDetailModal from './TicketDetailModal'
@@ -25,7 +26,13 @@ import TicketAnalytics from './TicketAnalytics'
 import { cn } from '../../utils/cn'
 
 const MENU = 'dev-tickets'
-const INITIAL_FILTERS = { platform: '', role: '', priority: '', category: '', module: '' }
+const INITIAL_FILTERS = {
+  platform: '',
+  role: '',
+  priority: '',
+  category: '',
+  module: '',
+}
 
 // Count badge per tab, in the same status colors as the status badges.
 const TAB_BADGE = {
@@ -70,21 +77,37 @@ function DevTickets() {
   const navigate = useNavigate()
   const access = useLocation().pathname.replace(/\/+$/, '').endsWith('/claude')
   const [deleting, setDeleting] = useState(null)
+  const [selected, setSelected] = useState([])
+  const [bulkStatus, setBulkStatus] = useState('')
 
   // ?t=12 opens a ticket directly, so a ticket link can be shared.
   const openNumber = Number(params.get('t')) || null
   const openTicket = (n) => setParams(n ? { t: String(n) } : {}, { replace: !n })
 
   useEffect(() => setPage(1), [debouncedSearch, tab, filters])
+  useEffect(() => setSelected([]), [tab, filters, debouncedSearch])
 
-  const { data: metaRes } = useQuery({ queryKey: ['dev-ticket-meta'], queryFn: getTicketMeta })
+  const { data: metaRes } = useQuery({
+    queryKey: ['dev-ticket-meta'],
+    queryFn: getTicketMeta,
+  })
   const meta = metaRes?.data
   const counts = meta?.counts
 
   const { data, isLoading } = useQuery({
     queryKey: ['dev-tickets', { page, limit, debouncedSearch, sortBy, sortDir, tab, filters }],
     queryFn: () =>
-      getTickets(compact({ page, limit, search: debouncedSearch, sort_by: sortBy, sort_dir: sortDir, status: tab, ...filters })),
+      getTickets(
+        compact({
+          page,
+          limit,
+          search: debouncedSearch,
+          sort_by: sortBy,
+          sort_dir: sortDir,
+          status: tab,
+          ...filters,
+        }),
+      ),
     placeholderData: keepPreviousData,
     enabled: tab !== ANALYTICS,
   })
@@ -99,6 +122,18 @@ function DevTickets() {
       openTicket(null)
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Gagal menghapus'),
+  })
+
+  const bulkMutation = useMutation({
+    mutationFn: () => bulkSetTicketStatus(selected, bulkStatus),
+    onSuccess: (res) => {
+      toast.success(`${res.data?.updated ?? selected.length} tiket diubah ke ${STATUS_LABEL[bulkStatus]}`)
+      queryClient.invalidateQueries({ queryKey: ['dev-tickets'] })
+      queryClient.invalidateQueries({ queryKey: ['dev-ticket-meta'] })
+      setSelected([])
+      setBulkStatus('')
+    },
+    onError: (err) => toast.error(err.response?.data?.message || 'Gagal mengubah status'),
   })
 
   const tabCount = (key) => {
@@ -120,7 +155,11 @@ function DevTickets() {
       sortable: true,
       render: (row) => <span className="whitespace-nowrap text-text-secondary">{formatDateTime(row.reported_on)}</span>,
     },
-    { key: 'platform', label: 'Platform', render: (row) => <Platform platform={row.platform} /> },
+    {
+      key: 'platform',
+      label: 'Platform',
+      render: (row) => <Platform platform={row.platform} />,
+    },
     {
       key: 'module',
       label: 'Modul',
@@ -143,43 +182,52 @@ function DevTickets() {
         </div>
       ),
     },
-    { key: 'priority', label: 'Priority', sortable: true, render: (row) => <PriorityBadge priority={row.priority} /> },
-    { key: 'status', label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+    {
+      key: 'priority',
+      label: 'Priority',
+      sortable: true,
+      render: (row) => <PriorityBadge priority={row.priority} />,
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (row) => <StatusBadge status={row.status} />,
+    },
   ]
 
   usePageActions(
     useMemo(
       () =>
         tab === ANALYTICS ? null : (
-        <Menubar>
-          <MenubarLabel>Tiket</MenubarLabel>
-          <MenubarSeparator />
-          {canCreate(MENU) && <MenubarAction label="Tiket baru" icon={Plus} onClick={() => setForm({})} />}
-          {canCreate(MENU) && <MenubarAction label="Import" icon={FileSpreadsheet} onClick={() => setImporting(true)} />}
-          <MenubarMenu id="filter" label="Filter" icon={Filter} align="sheet" active={active}>
-            {(close) =>
-              meta && (
-                <FilterPanel close={close} onApply={apply} onReset={reset}>
-                  {[
-                    ['platform', 'Platform', meta.platforms],
-                    ['role', 'Role', meta.roles],
-                    ['priority', 'Priority', meta.priorities],
-                    ['category', 'Category', meta.categories],
-                    ['module', 'Modul', meta.modules],
-                  ].map(([key, label, options]) => (
-                    <Select key={key} label={label} {...field(key)}>
-                      <option value="">Semua</option>
-                      {options.map((o) => (
-                        <option key={o}>{o}</option>
-                      ))}
-                    </Select>
-                  ))}
-                </FilterPanel>
-              )
-            }
-          </MenubarMenu>
-        </Menubar>
-      ),
+          <Menubar>
+            <MenubarLabel>Tiket</MenubarLabel>
+            <MenubarSeparator />
+            {canCreate(MENU) && <MenubarAction label="Tiket baru" icon={Plus} onClick={() => setForm({})} />}
+            {canCreate(MENU) && <MenubarAction label="Import" icon={FileSpreadsheet} onClick={() => setImporting(true)} />}
+            <MenubarMenu id="filter" label="Filter" icon={Filter} align="sheet" active={active}>
+              {(close) =>
+                meta && (
+                  <FilterPanel close={close} onApply={apply} onReset={reset}>
+                    {[
+                      ['platform', 'Platform', meta.platforms],
+                      ['role', 'Role', meta.roles],
+                      ['priority', 'Priority', meta.priorities],
+                      ['category', 'Category', meta.categories],
+                      ['module', 'Modul', meta.modules],
+                    ].map(([key, label, options]) => (
+                      <Select key={key} label={label} {...field(key)}>
+                        <option value="">Semua</option>
+                        {options.map((o) => (
+                          <option key={o}>{o}</option>
+                        ))}
+                      </Select>
+                    ))}
+                  </FilterPanel>
+                )
+              }
+            </MenubarMenu>
+          </Menubar>
+        ),
       [tab, canCreate, meta, active, field, apply, reset],
     ),
   )
@@ -230,30 +278,56 @@ function DevTickets() {
       {tab === ANALYTICS ? (
         <TicketAnalytics />
       ) : (
-        <Table
-          columns={columns}
-          data={data?.data || []}
-          loading={isLoading}
-          search={search}
-          onSearchChange={setSearch}
-          sortBy={sortBy}
-          sortDir={sortDir}
-          onSortChange={(key, dir) => {
-            setSortBy(key)
-            setSortDir(dir)
-          }}
-          page={page}
-          limit={limit}
-          auto={auto}
-          onAutoLimit={setLimit}
-          total={data?.meta?.total || 0}
-          onPageChange={setPage}
-          onLimitChange={(l) => {
-            changeLimit(l)
-            setPage(1)
-          }}
-          onRowClick={(row) => openTicket(row.number)}
-        />
+        <>
+          {selected.length > 0 && canEdit(MENU) && (
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 py-2 text-[13px]">
+              <span className="font-medium">{selected.length} tiket dipilih</span>
+              <div className="w-44">
+                <Select compact aria-label="Status baru" value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value)}>
+                  <option value="">Ubah status ke…</option>
+                  {Object.entries(STATUS_LABEL).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <Button onClick={() => bulkMutation.mutate()} disabled={!bulkStatus || bulkMutation.isPending}>
+                Terapkan
+              </Button>
+              <button className="text-text-secondary hover:underline" onClick={() => setSelected([])}>
+                Batal
+              </button>
+            </div>
+          )}
+          <Table
+            selectedKeys={canEdit(MENU) ? selected : undefined}
+            onSelectionChange={canEdit(MENU) ? setSelected : undefined}
+            rowKey={(row) => row.number}
+            columns={columns}
+            data={data?.data || []}
+            loading={isLoading}
+            search={search}
+            onSearchChange={setSearch}
+            sortBy={sortBy}
+            sortDir={sortDir}
+            onSortChange={(key, dir) => {
+              setSortBy(key)
+              setSortDir(dir)
+            }}
+            page={page}
+            limit={limit}
+            auto={auto}
+            onAutoLimit={setLimit}
+            total={data?.meta?.total || 0}
+            onPageChange={setPage}
+            onLimitChange={(l) => {
+              changeLimit(l)
+              setPage(1)
+            }}
+            onRowClick={(row) => openTicket(row.number)}
+          />
+        </>
       )}
 
       <TicketDetailModal

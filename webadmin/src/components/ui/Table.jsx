@@ -4,6 +4,7 @@ import { TableSkeleton } from './Skeleton'
 import EmptyState from './EmptyState'
 import PageToolbar from './PageToolbar'
 import Select from './Select'
+import Checkbox from './Checkbox'
 
 // Builds a compact page list like [1, '…', 4, 5, 6, '…', 12] around the
 // current page, always keeping the first/last page visible.
@@ -56,12 +57,24 @@ function Table({
   onPageChange,
   onLimitChange,
   onRowClick,
+  selectedKeys,
+  onSelectionChange,
+  rowKey = (row) => row.uuid || row.id,
 }) {
   // Standard sizes plus whatever is active (e.g. a custom default from Settings).
   const pageSizeOptions = [...new Set([10, 20, 25, 50, 100, limit])].sort((a, b) => a - b)
   const totalPages = Math.max(1, Math.ceil(total / limit))
   const rootRef = useRef(null)
   const hasRows = data.length > 0
+  const selectable = !!onSelectionChange
+  const selected = selectedKeys || []
+  const allSelected = hasRows && data.every((r) => selected.includes(rowKey(r)))
+  const someSelected = data.some((r) => selected.includes(rowKey(r)))
+  const toggleAll = () => {
+    const keys = data.map(rowKey)
+    onSelectionChange(allSelected ? selected.filter((k) => !keys.includes(k)) : [...new Set([...selected, ...keys])])
+  }
+  const toggleRow = (k) => onSelectionChange(selected.includes(k) ? selected.filter((x) => x !== k) : [...selected, k])
 
   // Auto rows-per-page: fit as many rows as the space below the table's top edge
   // allows, using the measured row height once rows exist.
@@ -112,6 +125,16 @@ function Table({
           <table className="w-full min-w-max text-left text-[13px] md:min-w-full">
             <thead>
               <tr className="border-b border-surface-border text-text-tertiary">
+                {selectable && (
+                  <th className="w-10 px-5 py-[11px]">
+                    <Checkbox
+                      aria-label="Pilih semua"
+                      checked={allSelected}
+                      indeterminate={!allSelected && someSelected}
+                      onChange={toggleAll}
+                    />
+                  </th>
+                )}
                 {columns.map((col) => (
                   <th
                     key={col.key}
@@ -133,6 +156,11 @@ function Table({
                   onClick={() => onRowClick?.(row)}
                   className={`border-b border-surface-border transition-colors duration-100 last:border-0 ${onRowClick ? 'cursor-pointer hover:bg-surface-hover' : ''}`}
                 >
+                  {selectable && (
+                    <td className="w-10 px-5 py-[13px]" onClick={(e) => e.stopPropagation()}>
+                      <Checkbox aria-label="Pilih baris" checked={selected.includes(rowKey(row))} onChange={() => toggleRow(rowKey(row))} />
+                    </td>
+                  )}
                   {columns.map((col) => (
                     <td key={col.key} className="whitespace-nowrap px-5 py-[13px] text-text-primary md:whitespace-normal">
                       {col.render ? col.render(row, i) : row[col.key]}

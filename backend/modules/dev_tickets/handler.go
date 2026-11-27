@@ -37,6 +37,7 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup, guard func(menuPath, actio
 	g.GET("/tokens", guard(menu, "view"), h.ListTokens)
 	g.POST("/tokens", guard(menu, "edit"), h.CreateToken)
 	g.DELETE("/tokens/:uuid", guard(menu, "edit"), h.DeleteToken)
+	g.PATCH("/bulk-status", guard(menu, "edit"), h.BulkSetStatus)
 	g.GET("/:number", guard(menu, "view"), h.Get)
 	g.PUT("/:number", guard(menu, "edit"), h.Update)
 	g.PATCH("/:number/status", guard(menu, "edit"), h.SetStatus)
@@ -320,6 +321,43 @@ func (h *Handler) SetStatus(c *gin.Context) {
 	}
 	activity_logs.LogActivity(utils.CurrentUserID(c), activity_logs.ActionUpdate, menu, t.UUID.String(), before, after, c.ClientIP(), c.Request.UserAgent())
 	utils.Success(c, 200, "Status diubah", after)
+}
+
+// BulkStatusInput changes the status of several tickets at once.
+type BulkStatusInput struct {
+	Numbers []uint64 `json:"numbers"`
+	Status  string   `json:"status"`
+}
+
+// BulkSetStatus godoc
+// @Summary		Change the status of several tickets
+// @Tags			dev-tickets
+// @Security		SessionCookie
+// @Param			body	body	BulkStatusInput	true	"Ticket numbers and the new status"
+// @Success		200	{object}	utils.Response
+// @Router			/dev-tickets/bulk-status [patch]
+func (h *Handler) BulkSetStatus(c *gin.Context) {
+	var in BulkStatusInput
+	if err := c.ShouldBindJSON(&in); err != nil || in.Status == "" || len(in.Numbers) == 0 || len(in.Numbers) > 200 {
+		utils.Error(c, 400, "pilih 1-200 tiket dan status baru")
+		return
+	}
+	actor := h.actorName(c)
+	updated := 0
+	for _, n := range in.Numbers {
+		t, err := h.svc.Find(n)
+		if err != nil {
+			continue
+		}
+		before, after, err := h.svc.SetStatus(t, in.Status, "", actor, false)
+		if err != nil {
+			respondErr(c, err, "gagal mengubah status")
+			return
+		}
+		activity_logs.LogActivity(utils.CurrentUserID(c), activity_logs.ActionUpdate, menu, t.UUID.String(), before, after, c.ClientIP(), c.Request.UserAgent())
+		updated++
+	}
+	utils.Success(c, 200, "Status diubah", gin.H{"updated": updated})
 }
 
 // Comment godoc
