@@ -1,9 +1,9 @@
 import { formatDateTime } from '../../utils/date'
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { AlertTriangle, Bot, FileSpreadsheet, Filter, Paperclip, Plus } from 'lucide-react'
+import { AlertTriangle, FileSpreadsheet, Filter, Paperclip, Plus } from 'lucide-react'
 import Table from '../../components/ui/Table'
 import Select from '../../components/ui/Select'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
@@ -66,7 +66,9 @@ function DevTickets() {
   const { filters, active, field, apply, reset } = useFilters(INITIAL_FILTERS)
   const [form, setForm] = useState(null) // null | {} (new) | ticket
   const [importing, setImporting] = useState(false)
-  const [access, setAccess] = useState(false)
+  // Hidden entry point: the Claude access popup opens at /dev-tickets/claude.
+  const navigate = useNavigate()
+  const access = useLocation().pathname.replace(/\/+$/, '').endsWith('/claude')
   const [deleting, setDeleting] = useState(null)
 
   // ?t=12 opens a ticket directly, so a ticket link can be shared.
@@ -176,8 +178,6 @@ function DevTickets() {
               )
             }
           </MenubarMenu>
-          <MenubarSeparator />
-          <MenubarAction label="Akses Claude" icon={Bot} onClick={() => setAccess(true)} />
         </Menubar>
       ),
       [tab, canCreate, meta, active, field, apply, reset],
@@ -273,7 +273,7 @@ function DevTickets() {
         onSaved={(t) => !form?.number && openTicket(t.number)}
       />
       <ImportModal open={importing} onClose={() => setImporting(false)} meta={meta} />
-      <ClaudeAccessModal open={access} onClose={() => setAccess(false)} canEdit={canEdit(MENU)} />
+      <ClaudeAccessModal open={access} onClose={() => navigate('/dev-tickets')} canEdit={canEdit(MENU)} />
       <ConfirmDialog
         open={!!deleting}
         onClose={() => setDeleting(null)}

@@ -91,7 +91,7 @@ function TicketDetailModal({ number, onClose, meta, canEdit, canDelete, onEdit, 
   })
 
   const gallery = (t?.attachments || []).map((p, i) => ({ path: p, label: `Screenshot ${i + 1}` }))
-  const claudeNote = t?.dev_by?.startsWith('Claude')
+  const claudeNote = comments.some((c) => c.is_claude && c.author === t?.dev_by)
 
   return (
     <Modal open={!!number} onClose={onClose} title={t ? `Tiket #${t.number}` : 'Tiket'} icon={Ticket} size="xl">

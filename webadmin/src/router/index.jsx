@@ -84,7 +84,7 @@ function AppRouter() {
           }
         />
         <Route
-          path="/dev-tickets"
+          path="/dev-tickets/*"
           element={
             <ProtectedRoute menuKey="dev-tickets">
               <DevTickets />

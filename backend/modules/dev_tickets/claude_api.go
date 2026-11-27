@@ -128,7 +128,7 @@ func (h *Handler) bearer(c *gin.Context) {
 
 func claudeAuthor(c *gin.Context) string {
 	if t, ok := c.Get(ctxToken); ok {
-		return "Claude (" + t.(*APIToken).Name + ")"
+		return t.(*APIToken).Name
 	}
 	return "Claude"
 }
