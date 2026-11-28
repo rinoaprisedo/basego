@@ -361,12 +361,23 @@ func (s *Service) applyStatus(tx *gorm.DB, t *Ticket, status, note, author strin
 	return nil
 }
 
-func (s *Service) AddComment(t *Ticket, body, author string, isClaude bool) (*Comment, error) {
+func (s *Service) AddComment(t *Ticket, body string, attachments []string, author string, isClaude bool) (*Comment, error) {
 	body = strings.TrimSpace(body)
-	if body == "" || utf8.RuneCountInString(body) > 20000 {
-		return nil, invalid("Komentar wajib diisi (maks 20000 karakter)")
+	if (body == "" && len(attachments) == 0) || utf8.RuneCountInString(body) > 20000 {
+		return nil, invalid("Komentar atau lampiran wajib diisi (maks 20000 karakter)")
 	}
-	c := &Comment{TicketID: t.ID, Kind: "comment", Author: author, IsClaude: isClaude, Body: body}
+	if len(attachments) > maxAttachments {
+		return nil, invalid("Maksimal %d lampiran", maxAttachments)
+	}
+	for _, p := range attachments {
+		if !strings.HasPrefix(p, attachmentFolder+"/") || strings.Contains(p, "..") {
+			return nil, invalid("Lampiran tidak valid")
+		}
+	}
+	if attachments == nil {
+		attachments = []string{}
+	}
+	c := &Comment{TicketID: t.ID, Kind: "comment", Author: author, IsClaude: isClaude, Body: body, Attachments: attachments}
 	if err := s.db.Create(c).Error; err != nil {
 		return nil, err
 	}

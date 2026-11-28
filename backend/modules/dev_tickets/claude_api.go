@@ -201,7 +201,7 @@ func (h *Handler) claudeComment(c *gin.Context) {
 		utils.Error(c, 400, "body {body} wajib")
 		return
 	}
-	cm, err := h.svc.AddComment(t, in.Body, claudeAuthor(c), true)
+	cm, err := h.svc.AddComment(t, in.Body, nil, claudeAuthor(c), true)
 	if err != nil {
 		respondErr(c, err, "gagal menyimpan komentar")
 		return

@@ -1,18 +1,48 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { formatDateTime } from '../../utils/date'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Bot, Pencil, Ticket, AlertCircle, CheckCircle2, ListOrdered, Send, Trash2, ArrowRightLeft } from 'lucide-react'
+import { Bot, Pencil, Ticket, AlertCircle, CheckCircle2, ListOrdered, Send, Trash2, ArrowRightLeft, Paperclip, FileText, Loader2, X } from 'lucide-react'
 import Modal from '../../components/ui/Modal'
 import Button from '../../components/ui/Button'
 import Thumb from '../../components/ui/Thumb'
 import { RichText } from '../../components/ui/RichEditor'
-import { getTicket, setTicketStatus, addTicketComment } from '../../api/devTickets'
+import { getTicket, setTicketStatus, addTicketComment, uploadCommentFile } from '../../api/devTickets'
+import { privateFileURL } from '../../utils/url'
 import { STATUS_DOT, STATUS_STYLE } from './ticketUtils'
 import { CategoryBadge, Linkified, Platform, PriorityBadge, StatusBadge } from './TicketBits'
 import { cn } from '../../utils/cn'
 
 const fmt = formatDateTime
+
+const isImage = (p) => /\.(jpe?g|png|webp)$/i.test(p)
+// Stored as "dev_tickets/<uuid>_<name>.<ext>"; show just the original name.
+const fileName = (p) => p.split('/').pop().replace(/^[0-9a-f-]{36}_/, '')
+
+// Images as thumbnails (lightbox), other files as download chips.
+function CommentFiles({ paths }) {
+  const images = paths.filter(isImage).map((p, i) => ({ path: p, label: `Lampiran ${i + 1}` }))
+  const files = paths.filter((p) => !isImage(p))
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-2">
+      {images.map((g) => (
+        <Thumb key={g.path} path={g.path} isPrivate thumb gallery={images} alt={g.label} className="h-20 w-20" />
+      ))}
+      {files.map((p) => (
+        <a
+          key={p}
+          href={privateFileURL(p)}
+          target="_blank"
+          rel="noreferrer"
+          className="flex max-w-[220px] items-center gap-1.5 rounded-lg border border-surface-border px-2.5 py-1.5 text-xs text-text-secondary hover:bg-surface-hover"
+        >
+          <FileText size={14} className="shrink-0" />
+          <span className="truncate">{fileName(p)}</span>
+        </a>
+      ))}
+    </div>
+  )
+}
 
 function Section({ title, children }) {
   return (
@@ -57,6 +87,9 @@ function Row({ label, children }) {
 function TicketDetailModal({ number, onClose, meta, canEdit, canDelete, onEdit, onDelete }) {
   const queryClient = useQueryClient()
   const [comment, setComment] = useState('')
+  const [files, setFiles] = useState([])
+  const [uploading, setUploading] = useState(0)
+  const fileRef = useRef(null)
 
   const { data, isLoading } = useQuery({
     queryKey: ['dev-ticket', number],
@@ -82,13 +115,41 @@ function TicketDetailModal({ number, onClose, meta, canEdit, canDelete, onEdit, 
   })
 
   const addComment = useMutation({
-    mutationFn: () => addTicketComment(number, comment),
+    mutationFn: () => addTicketComment(number, comment, files),
     onSuccess: () => {
       setComment('')
+      setFiles([])
       refresh()
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Gagal mengirim komentar'),
   })
+
+  const upload = async (list) => {
+    const picked = [...list].filter(Boolean)
+    if (!picked.length) return
+    setUploading((n) => n + picked.length)
+    for (const file of picked) {
+      try {
+        const res = await uploadCommentFile(file)
+        setFiles((f) => [...f, res.data.path])
+      } catch (err) {
+        toast.error(err.response?.data?.message || `Gagal upload ${file.name}`)
+      } finally {
+        setUploading((n) => n - 1)
+      }
+    }
+  }
+
+  // Screenshots / files on the clipboard attach to the comment.
+  const onPaste = (e) => {
+    const pasted = [...(e.clipboardData?.items || [])].filter((i) => i.kind === 'file').map((i) => i.getAsFile())
+    if (pasted.length) {
+      e.preventDefault()
+      upload(pasted)
+    }
+  }
+
+  const canSend = (comment.trim() || files.length > 0) && uploading === 0 && !addComment.isPending
 
   const gallery = (t?.attachments || []).map((p, i) => ({ path: p, label: `Screenshot ${i + 1}` }))
   const claudeNote = comments.some((c) => c.is_claude && c.author === t?.dev_by)
@@ -149,22 +210,80 @@ function TicketDetailModal({ number, onClose, meta, canEdit, canDelete, onEdit, 
 
             <Section title="Timeline">
               {canEdit && (
-                <div className="mb-4 overflow-hidden rounded-lg border-[1.5px] border-surface-border bg-field transition-colors focus-within:border-primary">
+                <div
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    upload(e.dataTransfer.files)
+                  }}
+                  className="mb-4 overflow-hidden rounded-lg border-[1.5px] border-surface-border bg-field transition-colors focus-within:border-primary"
+                >
                   <textarea
                     rows={2}
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
-                    placeholder="Tulis komentar… (mis. hasil retest QC)"
+                    onPaste={onPaste}
+                    placeholder="Tulis komentar… (paste/drop gambar atau file juga bisa)"
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && comment.trim()) addComment.mutate()
+                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && canSend) addComment.mutate()
                     }}
                     className="block w-full resize-none bg-transparent px-3 py-2.5 text-sm text-text-primary outline-none placeholder:text-text-tertiary"
                   />
+                  {(files.length > 0 || uploading > 0) && (
+                    <div className="flex flex-wrap gap-2 px-3 pb-2.5">
+                      {files.map((p) => (
+                        <div key={p} className="group relative">
+                          {isImage(p) ? (
+                            <Thumb path={p} isPrivate thumb className="h-14 w-14" />
+                          ) : (
+                            <div className="flex h-14 max-w-[160px] items-center gap-1.5 rounded border border-surface-border px-2 text-xs text-text-secondary">
+                              <FileText size={14} className="shrink-0" />
+                              <span className="truncate">{fileName(p)}</span>
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setFiles((f) => f.filter((x) => x !== p))}
+                            className="absolute -right-1.5 -top-1.5 rounded-full bg-text-primary p-0.5 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                            aria-label="Hapus lampiran"
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
+                      ))}
+                      {Array.from({ length: uploading }).map((_, i) => (
+                        <div key={i} className="flex h-14 w-14 items-center justify-center rounded bg-surface-hover">
+                          <Loader2 size={16} className="animate-spin text-text-tertiary" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2 border-t border-surface-border bg-surface-hover/40 px-2 py-1.5">
-                    <span className="pl-1 text-xs text-text-tertiary">
-                      <kbd className="rounded border border-surface-border px-1">Ctrl/⌘</kbd> + <kbd className="rounded border border-surface-border px-1">Enter</kbd> untuk kirim
+                    <span className="flex items-center gap-1 pl-1 text-xs text-text-tertiary">
+                      <button
+                        type="button"
+                        onClick={() => fileRef.current?.click()}
+                        className="rounded p-1.5 text-text-secondary hover:bg-surface-hover"
+                        aria-label="Lampirkan file"
+                        title="Lampirkan gambar atau file"
+                      >
+                        <Paperclip size={15} />
+                      </button>
+                      <input
+                        ref={fileRef}
+                        type="file"
+                        multiple
+                        hidden
+                        onChange={(e) => {
+                          upload(e.target.files)
+                          e.target.value = ''
+                        }}
+                      />
+                      <span>
+                        <kbd className="rounded border border-surface-border px-1">Ctrl/⌘</kbd> + <kbd className="rounded border border-surface-border px-1">Enter</kbd> untuk kirim
+                      </span>
                     </span>
-                    <Button className="!h-8 !px-4" onClick={() => addComment.mutate()} disabled={!comment.trim() || addComment.isPending}>
+                    <Button className="!h-8 !px-4" onClick={() => addComment.mutate()} disabled={!canSend}>
                       <Send size={14} /> Kirim
                     </Button>
                   </div>
@@ -184,10 +303,13 @@ function TicketDetailModal({ number, onClose, meta, canEdit, canDelete, onEdit, 
                       {c.kind === 'status' && <ArrowRightLeft size={12} />}
                       <span className="font-medium text-text-secondary">{c.author}</span> · {fmt(c.created_at)}
                     </p>
-                    <Linkified
-                      text={c.body}
-                      className={cn('mt-0.5 text-sm', c.kind === 'status' ? 'text-text-secondary' : 'text-text-primary')}
-                    />
+                    {c.body && (
+                      <Linkified
+                        text={c.body}
+                        className={cn('mt-0.5 text-sm', c.kind === 'status' ? 'text-text-secondary' : 'text-text-primary')}
+                      />
+                    )}
+                    {c.attachments?.length > 0 && <CommentFiles paths={c.attachments} />}
                   </li>
                 ))}
                 <li className="text-xs text-text-tertiary">

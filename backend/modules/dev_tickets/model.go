@@ -83,14 +83,16 @@ func (t *Ticket) BeforeCreate(tx *gorm.DB) error {
 // Comment is the ticket's timeline: notes from QC/staff, Claude's reports
 // and automatic status-change entries (Kind "status").
 type Comment struct {
-	ID        uint64    `gorm:"primaryKey;autoIncrement" json:"-"`
-	UUID      uuid.UUID `gorm:"type:uuid;uniqueIndex;not null" json:"uuid"`
-	TicketID  uint64    `gorm:"not null;index" json:"-"`
-	Kind      string    `gorm:"type:varchar(10);not null" json:"kind"` // comment | status
-	Author    string    `gorm:"type:varchar(255);not null" json:"author"`
-	IsClaude  bool      `gorm:"not null;default:false" json:"is_claude"`
-	Body      string    `gorm:"type:text;not null" json:"body"`
-	CreatedAt time.Time `json:"created_at"`
+	ID       uint64    `gorm:"primaryKey;autoIncrement" json:"-"`
+	UUID     uuid.UUID `gorm:"type:uuid;uniqueIndex;not null" json:"uuid"`
+	TicketID uint64    `gorm:"not null;index" json:"-"`
+	Kind     string    `gorm:"type:varchar(10);not null" json:"kind"` // comment | status
+	Author   string    `gorm:"type:varchar(255);not null" json:"author"`
+	IsClaude bool      `gorm:"not null;default:false" json:"is_claude"`
+	Body     string    `gorm:"type:text;not null" json:"body"`
+	// Attachments are private paths from POST /dev-tickets/comment-attachments.
+	Attachments []string  `gorm:"type:text;serializer:json" json:"attachments"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 
 func (Comment) TableName() string { return "dev_ticket_comments" }

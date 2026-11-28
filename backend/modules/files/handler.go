@@ -62,5 +62,8 @@ func (h *Handler) serve(c *gin.Context, rel string) {
 	c.Header("X-Content-Type-Options", "nosniff")
 	c.Header("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox")
 	c.Header("Cache-Control", "private, max-age=300")
+	if !storage.IsImagePath(rel) {
+		c.Header("Content-Disposition", "attachment")
+	}
 	storage.Serve(c.Writer, c.Request, obj, rel)
 }

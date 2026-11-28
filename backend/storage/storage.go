@@ -6,6 +6,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"path"
+	"strings"
 	"time"
 )
 
@@ -14,6 +15,9 @@ import (
 // main.go constructs it directly.
 type StorageInterface interface {
 	Upload(file multipart.File, header *multipart.FileHeader, folder string) (string, error)
+	// UploadFile also accepts documents (see allowedFileExt); the stored name
+	// keeps the original file name after a random prefix.
+	UploadFile(file multipart.File, header *multipart.FileHeader, folder string) (string, error)
 	Delete(path string) error
 	GetURL(path string) string
 	// Open returns ErrNotFound when rel doesn't exist.
@@ -49,4 +53,21 @@ var allowedExt = map[string]string{
 	"image/jpeg": ".jpg",
 	"image/png":  ".png",
 	"image/webp": ".webp",
+}
+
+// allowedFileExt are the non-image types accepted by UploadFile. Anything
+// that a browser could render as active content (html, svg, js) is excluded.
+var allowedFileExt = map[string]bool{
+	".pdf": true, ".txt": true, ".log": true, ".csv": true, ".json": true,
+	".doc": true, ".docx": true, ".xls": true, ".xlsx": true, ".ppt": true, ".pptx": true,
+	".zip": true, ".mp4": true, ".mov": true, ".apk": true,
+}
+
+// IsImagePath reports whether a stored path is one of the image types.
+func IsImagePath(p string) bool {
+	switch strings.ToLower(path.Ext(p)) {
+	case ".jpg", ".png", ".webp":
+		return true
+	}
+	return false
 }

@@ -68,6 +68,42 @@ func (s *LocalStorage) Upload(file multipart.File, header *multipart.FileHeader,
 	return filepath.ToSlash(relPath), nil
 }
 
+// UploadFile stores an image like Upload, or a document whose extension is in
+// allowedFileExt as "<uuid>_<original name>.<ext>".
+func (s *LocalStorage) UploadFile(file multipart.File, header *multipart.FileHeader, folder string) (string, error) {
+	ext := strings.ToLower(filepath.Ext(header.Filename))
+	if !allowedFileExt[ext] {
+		return s.Upload(file, header, folder)
+	}
+	if header.Size > s.MaxSize {
+		return "", fmt.Errorf("file exceeds max size of %d bytes", s.MaxSize)
+	}
+	base := strings.TrimSuffix(filepath.Base(header.Filename), filepath.Ext(header.Filename))
+	base = strings.Map(func(r rune) rune {
+		if r == '-' || r == '_' || r == ' ' || r == '.' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' {
+			return r
+		}
+		return '_'
+	}, base)
+	if len(base) > 80 {
+		base = base[:80]
+	}
+	dir := filepath.Join(s.BasePath, folder)
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		return "", err
+	}
+	relPath := filepath.Join(folder, uuid.New().String()+"_"+base+ext)
+	out, err := os.Create(filepath.Join(s.BasePath, relPath))
+	if err != nil {
+		return "", err
+	}
+	defer out.Close()
+	if _, err := io.Copy(out, file); err != nil {
+		return "", err
+	}
+	return filepath.ToSlash(relPath), nil
+}
+
 func (s *LocalStorage) Delete(path string) error {
 	full := filepath.Join(s.BasePath, path)
 	if err := os.Remove(full); err != nil && !os.IsNotExist(err) {

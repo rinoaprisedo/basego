@@ -34,6 +34,7 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup, guard func(menuPath, actio
 	g.POST("", guard(menu, "create"), h.Create)
 	g.POST("/import", guard(menu, "create"), h.Import)
 	g.POST("/attachments", guard(menu, "create"), uploadLimiter, h.Upload)
+	g.POST("/comment-attachments", guard(menu, "edit"), uploadLimiter, h.UploadCommentFile)
 	g.GET("/tokens", guard(menu, "view"), h.ListTokens)
 	g.POST("/tokens", guard(menu, "edit"), h.CreateToken)
 	g.DELETE("/tokens/:uuid", guard(menu, "edit"), h.DeleteToken)
@@ -264,6 +265,33 @@ func (h *Handler) Upload(c *gin.Context) {
 	utils.Success(c, 201, "ok", gin.H{"path": path})
 }
 
+// UploadCommentFile godoc
+// @Summary		Upload a comment attachment (image or document; returns the private path)
+// @Tags			dev-tickets
+// @Security		SessionCookie
+// @Param			file	formData	file	true	"Image or document"
+// @Success		201	{object}	utils.Response
+// @Router			/dev-tickets/comment-attachments [post]
+func (h *Handler) UploadCommentFile(c *gin.Context) {
+	header, err := c.FormFile("file")
+	if err != nil {
+		utils.Error(c, 400, "file wajib diisi")
+		return
+	}
+	f, err := header.Open()
+	if err != nil {
+		utils.Error(c, 400, "file tidak bisa dibaca")
+		return
+	}
+	defer f.Close()
+	path, err := h.svc.store.UploadFile(f, header, attachmentFolder)
+	if err != nil {
+		utils.Error(c, 400, err.Error())
+		return
+	}
+	utils.Success(c, 201, "ok", gin.H{"path": path})
+}
+
 // Update godoc
 // @Summary		Edit a ticket
 // @Tags			dev-tickets
@@ -374,13 +402,14 @@ func (h *Handler) Comment(c *gin.Context) {
 		return
 	}
 	var in struct {
-		Body string `json:"body"`
+		Body        string   `json:"body"`
+		Attachments []string `json:"attachments"`
 	}
 	if err := c.ShouldBindJSON(&in); err != nil {
 		utils.Error(c, 400, "invalid request payload")
 		return
 	}
-	cm, err := h.svc.AddComment(t, in.Body, h.actorName(c), false)
+	cm, err := h.svc.AddComment(t, in.Body, in.Attachments, h.actorName(c), false)
 	if err != nil {
 		respondErr(c, err, "gagal menyimpan komentar")
 		return
