@@ -30,10 +30,10 @@ services:
       retries: 5
 
   backend:
-    build: ./backend
+    build: ./backend-go
     ports: ["8800:8800"]
     env_file:
-      - path: ./backend/.env
+      - path: ./backend-go/.env
         required: false
     # `environment` wins over env_file, so these always match the compose
     # topology even if backend/.env was copied from .env.example.
@@ -47,6 +47,31 @@ services:
       FRONTEND_URL: http://localhost:8801,http://localhost:8802
     volumes:
       # Uploads (public + private) survive container rebuilds.
+      - appdata:/app/storage
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  # Rust port of the API. Same env/DB/Redis and the same port as `backend`, so
+  # run one or the other:  docker compose -p basego --profile rust up -d backend-rust
+  backend-rust:
+    profiles: ["rust"]
+    build: ./backend-rust
+    ports: ["8800:8800"]
+    env_file:
+      - path: ./backend-rust/.env
+        required: false
+    environment:
+      APP_PORT: 8800
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_PASS: ${POSTGRES_PASSWORD:-password}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      FRONTEND_URL: http://localhost:8801,http://localhost:8802
+    volumes:
       - appdata:/app/storage
     depends_on:
       postgres: { condition: service_healthy }

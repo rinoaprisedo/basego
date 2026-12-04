@@ -4,7 +4,8 @@
 
 | Lapisan | Teknologi | Folder |
 |---|---|---|
-| Backend / API | Go (Gin + GORM), Redis sessions, PostgreSQL (bisa MySQL) | `backend/` |
+| Backend / API | Go (Gin + GORM), Redis sessions, PostgreSQL (bisa MySQL) | `backend-go/` |
+| Backend / API (port Rust, API identik) | Rust (Axum + SQLx), Redis sessions, PostgreSQL | `backend-rust/` |
 | Web admin | React (Vite) | `webadmin/` |
 | Aplikasi mobile Android & iOS | Flutter (Riverpod + go_router) | `mobile/` |
 
@@ -23,7 +24,7 @@ Sudah termasuk auth, manajemen user/role/permission, menu dinamis, settings, act
 Runs postgres, redis, backend, and webadmin all as containers, grouped under the `basego` compose project:
 
 ```bash
-cp backend/.env.example backend/.env
+cp backend-go/.env.example backend-go/.env
 docker compose -p basego up -d --build
 docker compose -p basego exec backend ./basego migrate
 docker compose -p basego exec backend ./basego seed
@@ -35,20 +36,20 @@ docker compose -p basego exec backend ./basego seed
 
 ## Local dev (hybrid: DB/Redis in Docker, apps native)
 
-The usual day-to-day setup — only postgres/redis run in Docker (so backend/frontend edits hot-reload without a container rebuild):
+The usual day-to-day setup — only postgres/redis run in Docker (so backend-go/frontend edits hot-reload without a container rebuild):
 
 ```bash
 docker compose -p basego up -d postgres redis
 ```
 
-Then follow **Manual setup** below for the backend and frontend. Ports (see `port-mapping.md`): backend `8800`, webadmin `8801`, mobile `8802`, postgres `5401`, redis `6301` — already the defaults in `backend/.env.example` / `webadmin/.env.example`.
+Then follow **Manual setup** below for the backend and frontend. Ports (see `port-mapping.md`): backend `8800`, webadmin `8801`, mobile `8802`, postgres `5401`, redis `6301` — already the defaults in `backend-go/.env.example` / `webadmin/.env.example`.
 
 ## Manual setup
 
 ### Backend
 
 ```bash
-cd backend
+cd backend-go
 cp .env.example .env   # edit DB/Redis credentials as needed
 go install github.com/swaggo/swag/cmd/swag@latest
 swag init -g main.go -o docs   # generates docs/ — gitignored, main.go imports it, so this must run first on a fresh clone
@@ -69,7 +70,7 @@ npm run build            # production build → dist/
 
 ## Switching database: PostgreSQL → MySQL
 
-Edit `backend/.env`:
+Edit `backend-go/.env`:
 
 ```
 DB_DRIVER=mysql   # was: postgres
@@ -84,7 +85,7 @@ No code changes required — `config/database.go` selects the GORM dialector fro
 
 ## Environment config
 
-See `backend/.env.example` for the full list (app, DB, Redis, session, storage, rate limiting). Every var there is actually read by `config/config.go` — nothing speculative.
+See `backend-go/.env.example` for the full list (app, DB, Redis, session, storage, rate limiting). Every var there is actually read by `config/config.go` — nothing speculative.
 
 ## Features
 
@@ -94,15 +95,15 @@ See `backend/.env.example` for the full list (app, DB, Redis, session, storage, 
 - **Menus & menu sections** (one module, one permission, two tabs): drag-free reordering (up/down), used to build the sidebar tree and the permission matrix.
 - **Settings**: app name, logo, favicon, base/primary color (live color picker, applied instantly via a CSS custom property so it doesn't require a rebuild), maintenance mode. Branding fields are also exposed unauthenticated at `GET /settings/public` so the login page renders correctly before a session exists.
 - **Activity logs**: audit trail (actor, action, module, before/after diff, IP, user agent) with filtering; `DELETE /activity-logs/cleanup` prunes rows older than `LOG_CLEANUP_DAYS` (manual trigger — see Known TODOs).
-- **Tiket QC**: pelaporan bug/request oleh QC (Development → Tiket) dengan prioritas, kategori, status QC & development, lampiran screenshot privat (hanya bisa dibuka user yang berizin), timeline komentar, import dari spreadsheet, dan akses API token + CLI `backend/cmd/ticket` agar Claude Code bisa membaca dan melaporkan progres tiket. Detail di `CLAUDE.md` → Tiket QC.
+- **Tiket QC**: pelaporan bug/request oleh QC (Development → Tiket) dengan prioritas, kategori, status QC & development, lampiran screenshot privat (hanya bisa dibuka user yang berizin), timeline komentar, import dari spreadsheet, dan akses API token + CLI `backend-go/cmd/ticket` agar Claude Code bisa membaca dan melaporkan progres tiket. Detail di `CLAUDE.md` → Tiket QC.
 - **UI toolbar**: a shadcn-style grouped menubar (`components/ui/Menubar.jsx`) is the standard per-page toolbar — title + actions (Add New, Filter, Others/export) live in one bar in the Navbar, registered per-page via the `usePageActions` hook + `pageActionsStore`. Filter/dropdown panels render through a React portal so they aren't clipped by the toolbar's horizontal scroll container.
-- **Security headers**: CSP (stricter default policy; a slightly relaxed one scoped to `/swagger` for swagger-ui's inline scripts), `X-Frame-Options`, `X-Content-Type-Options`, HSTS, `Referrer-Policy` — see `middleware/security.go` (backend/API) and `webadmin/nginx.conf` (the actual SPA HTML, more critical since it's what a browser executes).
+- **Security headers**: CSP (stricter default policy; a slightly relaxed one scoped to `/swagger` for swagger-ui's inline scripts), `X-Frame-Options`, `X-Content-Type-Options`, HSTS, `Referrer-Policy` — see `middleware/security.go` (backend-go/API) and `webadmin/nginx.conf` (the actual SPA HTML, more critical since it's what a browser executes).
 
 ## Folder structure
 
 ```
 /
-├── backend/
+├── backend-go/
 │   ├── main.go              # entrypoint; supports `migrate` and `seed` subcommands
 │   ├── config/               # env loading, DB dialector, Redis client
 │   ├── database/
@@ -133,7 +134,7 @@ See `backend/.env.example` for the full list (app, DB, Redis, session, storage, 
 
 ## API docs
 
-Swagger annotations are on every handler and already wired up. `docs/` (the generated Go package `main.go` imports) is **gitignored** and rebuilt via `swag init -g main.go -o docs` — the Docker build does this automatically (see `backend/Dockerfile`); for manual/local runs you need to run it yourself first (see Manual setup above), and again any time you change handler doc-comments. View the UI at:
+Swagger annotations are on every handler and already wired up. `docs/` (the generated Go package `main.go` imports) is **gitignored** and rebuilt via `swag init -g main.go -o docs` — the Docker build does this automatically (see `backend-go/Dockerfile`); for manual/local runs you need to run it yourself first (see Manual setup above), and again any time you change handler doc-comments. View the UI at:
 
 ```
 http://localhost:8800/swagger/index.html

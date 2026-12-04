@@ -6,7 +6,8 @@ Guidance for Claude Code in this repo. Read first — it should answer most orie
 
 Boilerplate ("BaseGO") for application systems: web admin + mobile app on one API. **Go (Gin + GORM)** backend, **React (Vite)** web admin, **Redis** sessions, **PostgreSQL** (MySQL-switchable via `DB_DRIVER`; some queries use Postgres-only `ILIKE`/`ANY`).
 
-- `backend/` — module-per-feature under `modules/`, `:8800`
+- `backend-go/` — module-per-feature under `modules/`, `:8800`
+- `backend-rust/` — Rust port of `backend-go` (Axum + SQLx + redis-rs), same API/DB/Redis keys, `:8800` (run one backend at a time)
 - `webadmin/` — Vite dev server `:8801`
 - `mobile/` — Flutter (Riverpod + go_router), web dev server `:8802`
 - Ports: BE 8800, WEBADMIN 8801, MOBILE 8802, POSTGRES 5401, REDIS 6301 (`docker-compose.yml` + `.env.example` are the source of truth)
@@ -14,12 +15,21 @@ Boilerplate ("BaseGO") for application systems: web admin + mobile app on one AP
 ## Commands
 
 ```bash
-# Backend (cd backend)
+# Backend (cd backend-go)
 go build ./...                 # compile check — after every backend change
 go test ./...                  # table-driven, no DB
 go run main.go migrate         # AutoMigrate + partial unique indexes + one-off data migrations (idempotent)
 go run main.go seed            # default roles/users/menus/permissions/settings (idempotent)
 go run main.go                 # server (docs/ must exist: `swag init -g main.go -o docs`, gitignored)
+
+# Backend Rust (cd backend-rust) — toolchain lives in /Volumes/WD/APPS/Rust:
+#   export CARGO_HOME=/Volumes/WD/APPS/Rust/cargo RUSTUP_HOME=/Volumes/WD/APPS/Rust/rustup PATH=$CARGO_HOME/bin:$PATH
+cargo build                    # compile check (runtime sqlx queries, no DB needed to build)
+cargo test                     # DB-less unit tests
+cargo run -- migrate           # idempotent DDL, same table/index names as GORM
+cargo run -- seed              # same defaults as backend-go
+cargo run                      # server; `cargo run --bin ticket` = Claude ticket CLI
+# Not ported: swagger UI (no swag equivalent).
 
 # Frontend (cd webadmin)
 npm run build                  # after every frontend change
@@ -59,7 +69,7 @@ Each module: `handler.go` (Gin) → `service.go` (rules) → `repository.go` (GO
 ### Settings
 Key-value table; a new setting needs no migration. `GET /settings` needs a session; `GET /settings/public` is unauthenticated and whitelisted (`publicKeys` in `service.go`: app name/logo/favicon, `primary_color`, `sidebar_color`, `default_page_size`). `default_page_size` must be an integer 1–200. `maintenance_mode` is cached in Redis 60s and 503s everyone but superadmins.
 
-### Middleware (`backend/middleware/`)
+### Middleware (`backend-go/middleware/`)
 `session_auth`, `permission`, `rate_limit`, `security` (CORS whitelist from comma-separated `FRONTEND_URL`, security headers, size limit), `csrf` (double-submit cookie + `X-CSRF-Token`, skips bearer APIs), `xss` (strips HTML from JSON bodies, same skip list), `maintenance`. `webadmin/nginx.conf` sets the real production CSP for the SPA.
 
 ### Config, DB
@@ -74,7 +84,7 @@ Bulk `.xlsx`: template `GET /users/import/template`; mode `insert` creates, mode
 Menu path `dev-tickets` (run `migrate` + `seed`). One status per ticket: `open → in_progress / need_info → done_dev → deployed (label "Ready to Test") → closed`, plus `reopen` and `on_hold` (paused); Claude may only set `in_progress`, `need_info`, `done_dev`. `issue`/`steps`/`expected` are Markdown (edited with the WYSIWYG `RichEditor`, tiptap); `role` is optional; `reported_on` is a timestamp (RFC3339 or `YYYY-MM-DD HH:mm`, zone-less = WIB). Screenshots live in the private store, served only via `GET /api/v1/files/dev_tickets/*` (needs `dev-tickets` view). The Claude API (`/api/v1/dev-api/*`, bearer token from Tiket → Akses Claude) is exempt from CSRF/XSS. CLI (env `BASEGO_TICKET_API`/`BASEGO_TICKET_TOKEN` or `.ticket.env`):
 
 ```bash
-cd backend
+cd backend-go
 go run ./cmd/ticket list [-status open,in_progress] [-priority High] [-platform Android] [-all]
 go run ./cmd/ticket show 12      # also downloads screenshots — Read them
 go run ./cmd/ticket start 12
@@ -106,7 +116,7 @@ Backend: table-driven `_test.go` beside the code, no database (activity_logs, au
 
 ## Docker
 
-`docker-compose.yml`: postgres 18 (5401), redis 7 (6301, no password), backend (8800), webadmin (8801, nginx). `backend/Dockerfile` runs `swag init` then builds a static binary into slim alpine; `storage/` is baked in but **uploads aren't a mounted volume** — avatar/logo/private files are lost on rebuild unless you add one. `webadmin/Dockerfile` builds with node 20 and serves via nginx (SPA fallback + production CSP).
+`docker-compose.yml`: postgres 18 (5401), redis 7 (6301, no password), backend (8800), webadmin (8801, nginx). `backend-go/Dockerfile` runs `swag init` then builds a static binary into slim alpine; `storage/` is baked in but **uploads aren't a mounted volume** — avatar/logo/private files are lost on rebuild unless you add one. `webadmin/Dockerfile` builds with node 20 and serves via nginx (SPA fallback + production CSP).
 
 ## Conventions
 
